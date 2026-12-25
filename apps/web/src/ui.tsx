@@ -1,0 +1,343 @@
+import { Component, Suspense, lazy, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
+import { Link, NavLink, useNavigate } from 'react-router-dom'
+import { ANTICS, GROUPS, IN_SEASON, NEW, search, type Antic } from './registry'
+
+export function Logo() {
+  return (
+    <Link to="/" className="logo" aria-label="antics home">
+      <svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true">
+        <path d="M5 24c3.5-11 7-16 11-16s7.5 5 11 16" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" />
+        <circle cx="16" cy="21" r="2.8" fill="currentColor" />
+      </svg>
+      antics
+    </Link>
+  )
+}
+
+const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
+
+export function TopBar() {
+  const [open, setOpen] = useState(false)
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const typing = e.target instanceof HTMLElement && (e.target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))
+      if ((e.key.toLowerCase() === 'k' && (e.metaKey || e.ctrlKey)) || (e.key === '/' && !typing)) {
+        e.preventDefault()
+        setOpen(true)
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
+  return (
+    <header className="topbar">
+      <Logo />
+      <nav>
+        <button type="button" className="search-btn" onClick={() => setOpen(true)}>
+          <span>Search components</span>
+          <kbd>{isMac ? '⌘K' : 'Ctrl K'}</kbd>
+        </button>
+        <NavLink to="/discover">Discover</NavLink>
+        <a href="/#start">Get started</a>
+      </nav>
+      {open && <Palette onClose={() => setOpen(false)} />}
+    </header>
+  )
+}
+
+/* ---------- command palette ---------- */
+
+interface Row {
+  key: string
+  to: string
+  title: string
+  sub: string
+  tags?: string[]
+  badge?: string
+}
+
+const row = (a: Antic): Row => ({
+  key: a.slug,
+  to: `/discover/${a.slug}`,
+  title: a.title,
+  sub: `in ${a.categoryTitle}`,
+  tags: a.tags.slice(0, 2),
+  badge: a.inSeason ? 'In season' : a.isNew ? 'New' : undefined,
+})
+
+function Palette({ onClose }: { onClose: () => void }) {
+  const [q, setQ] = useState('')
+  const [active, setActive] = useState(0)
+  const navigate = useNavigate()
+  const list = useRef<HTMLDivElement>(null)
+
+  const sections = useMemo<{ title: string; rows: Row[] }[]>(() => {
+    if (q.trim()) {
+      const rows = search(q).slice(0, 12).map(row)
+      return rows.length ? [{ title: `${rows.length} result${rows.length > 1 ? 's' : ''}`, rows }] : []
+    }
+    return [
+      { title: 'In season now', rows: IN_SEASON.slice(0, 4).map(row) },
+      { title: 'New', rows: NEW.slice(0, 4).map(row) },
+      {
+        title: 'Moments',
+        rows: GROUPS.map(({ category, items }) => ({
+          key: category.id,
+          to: `/discover/c/${category.id}`,
+          title: category.title,
+          sub: `${items.length} components`,
+        })),
+      },
+    ].filter((s) => s.rows.length)
+  }, [q])
+  const rows = sections.flatMap((s) => s.rows)
+
+  useEffect(() => setActive(0), [q])
+  useEffect(() => {
+    list.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' })
+  }, [active])
+
+  const go = (r?: Row) => {
+    if (!r) return
+    navigate(r.to)
+    onClose()
+  }
+
+  // portalled to <body>: the blurred top bar would otherwise trap position:fixed
+  return createPortal(
+    <div className="palette-back" onMouseDown={onClose}>
+      <div className="palette" role="dialog" aria-modal="true" aria-label="Search components" onMouseDown={(e) => e.stopPropagation()}>
+        <input
+          autoFocus
+          value={q}
+          placeholder={`Search ${ANTICS.length} components by name, tag or moment…`}
+          aria-label="Search"
+          onChange={(e) => setQ(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') onClose()
+            else if (e.key === 'ArrowDown') (e.preventDefault(), setActive((i) => Math.min(rows.length - 1, i + 1)))
+            else if (e.key === 'ArrowUp') (e.preventDefault(), setActive((i) => Math.max(0, i - 1)))
+            else if (e.key === 'Enter') go(rows[active])
+          }}
+        />
+        <div className="palette-list" ref={list} role="listbox">
+          {sections.map((section) => (
+            <div key={section.title}>
+              <div className="palette-title">{section.title}</div>
+              {section.rows.map((r) => {
+                const i = rows.indexOf(r)
+                return (
+                  <div
+                    key={r.key}
+                    role="option"
+                    aria-selected={i === active}
+                    className="palette-row"
+                    onMouseMove={() => setActive(i)}
+                    onClick={() => go(r)}
+                  >
+                    <span className="palette-name">{r.title}</span>
+                    <span className="palette-sub">{r.sub}</span>
+                    {r.badge && <span className={`badge${r.badge === 'New' ? '' : ' season'}`}>{r.badge}</span>}
+                    <span className="palette-tags">{r.tags?.map((t) => `#${t}`).join(' ')}</span>
+                  </div>
+                )
+              })}
+            </div>
+          ))}
+          {!rows.length && (
+            <div className="palette-empty">
+              Nothing matches “{q}”. Try a moment like <b>loading</b>, <b>404</b> or <b>diwali</b>.
+            </div>
+          )}
+        </div>
+        <div className="palette-foot">
+          <span>↑↓ move</span>
+          <span>↵ open</span>
+          <span>esc close</span>
+        </div>
+      </div>
+    </div>,
+    document.body,
+  )
+}
+
+/* ---------- code ---------- */
+
+const TOKEN =
+  /(\/\/.*$)|("[^"\n]*"|'[^'\n]*'|`[^`]*`)|(<\/?[A-Za-z][\w.]*|\/?>)|\b(import|from|export|const|let|return|function|default|true|false|null)\b|([A-Za-z][\w-]*)(?==)/gm
+
+function highlight(code: string): ReactNode[] {
+  const out: ReactNode[] = []
+  let last = 0
+  for (const m of code.matchAll(TOKEN)) {
+    const i = m.index
+    if (i > last) out.push(code.slice(last, i))
+    const cls = m[1] ? 'c' : m[2] ? 's' : m[3] ? 't' : m[4] ? 'k' : 'a'
+    out.push(
+      <span key={i} className={`tok-${cls}`}>
+        {m[0]}
+      </span>,
+    )
+    last = i + m[0].length
+  }
+  out.push(code.slice(last))
+  return out
+}
+
+export function CopyButton({ text, label = 'Copy' }: { text: string; label?: string }) {
+  const [done, setDone] = useState(false)
+  return (
+    <button
+      type="button"
+      className="copy"
+      onClick={() => {
+        navigator.clipboard?.writeText(text).then(() => {
+          setDone(true)
+          setTimeout(() => setDone(false), 1400)
+        })
+      }}
+    >
+      {done ? 'Copied' : label}
+    </button>
+  )
+}
+
+export function Code({ code, plain }: { code: string; plain?: boolean }) {
+  const body = useMemo(() => (plain ? code : highlight(code)), [code, plain])
+  return (
+    <div className="code">
+      <CopyButton text={code} />
+      <pre>
+        <code>{body}</code>
+      </pre>
+    </div>
+  )
+}
+
+/* ---------- live preview ---------- */
+
+class Boundary extends Component<{ children: ReactNode }, { error: Error | null }> {
+  state = { error: null as Error | null }
+  static getDerivedStateFromError(error: Error) {
+    return { error }
+  }
+  render() {
+    if (this.state.error) {
+      return (
+        <div className="preview-msg">
+          This preview crashed: <code>{this.state.error.message}</code>
+        </div>
+      )
+    }
+    return this.props.children
+  }
+}
+
+function LiveDemo({ antic, run = 0 }: { antic: Antic; run?: number }) {
+  const Demo = useMemo(() => (antic.loadDemo ? lazy(antic.loadDemo) : null), [antic])
+  if (!Demo) return <div className="preview-msg">No demo yet.</div>
+  return (
+    <Boundary key={`${antic.slug}:${run}`}>
+      <Suspense fallback={<div className="preview-msg">Loading…</div>}>
+        <Demo />
+      </Suspense>
+    </Boundary>
+  )
+}
+
+export function Preview({ antic }: { antic: Antic }) {
+  const [run, setRun] = useState(0)
+  return (
+    <>
+      <div className="preview">
+        <LiveDemo antic={antic} run={run} />
+      </div>
+      <div className="preview-foot">
+        <p className="tryit">
+          <b>Try it:</b> {antic.tryIt}
+        </p>
+        <button type="button" className="copy reset" onClick={() => setRun((n) => n + 1)}>
+          Reset
+        </button>
+      </div>
+    </>
+  )
+}
+
+export function Tags({ tags, link }: { tags: string[]; link?: boolean }) {
+  return (
+    <span className="tags">
+      {tags.map((t) =>
+        link ? (
+          <Link key={t} className="tag" to={`/discover/tag/${encodeURIComponent(t)}`}>
+            {t}
+          </Link>
+        ) : (
+          <span key={t} className="tag">
+            {t}
+          </span>
+        ),
+      )}
+    </span>
+  )
+}
+
+export function Badges({ antic }: { antic: Antic }) {
+  return (
+    <>
+      {antic.inSeason && <span className="badge season">In season</span>}
+      {antic.isNew && <span className="badge">New</span>}
+    </>
+  )
+}
+
+/**
+ * A card whose preview is the real component. It only mounts while the card
+ * is on screen, so a long page never runs more than a handful of demos.
+ */
+export function AnticCard({ antic }: { antic: Antic }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const [live, setLive] = useState(false)
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const io = new IntersectionObserver(([entry]) => setLive(entry.isIntersecting), { rootMargin: '120px 0px' })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
+  return (
+    <article className="acard">
+      <div className="acard-preview" ref={ref}>
+        {live && <LiveDemo antic={antic} />}
+      </div>
+      <Link to={`/discover/${antic.slug}`} className="acard-body">
+        <div className="acard-top">
+          <span className="card-title">{antic.title}</span>
+          <Badges antic={antic} />
+        </div>
+        <p>{antic.description}</p>
+        <div className="acard-meta">
+          <span>{antic.categoryTitle}</span>
+          <span>{antic.tags.slice(0, 3).map((t) => `#${t}`).join('  ')}</span>
+        </div>
+      </Link>
+    </article>
+  )
+}
+
+/** A compact text-only card for shelves and "related" rows. */
+export function MiniCard({ antic }: { antic: Antic }) {
+  return (
+    <Link to={`/discover/${antic.slug}`} className="mini">
+      <div className="acard-top">
+        <span className="card-title">{antic.title}</span>
+        <Badges antic={antic} />
+      </div>
+      <p>{antic.description}</p>
+      <div className="acard-meta">
+        <span>{antic.season?.label ?? antic.categoryTitle}</span>
+      </div>
+    </Link>
+  )
+}

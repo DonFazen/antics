@@ -1,0 +1,286 @@
+/**
+ * antics core: the small shared layer every component is built on.
+ *
+ * - useAnticCanvas: one canvas, one requestAnimationFrame loop that sleeps
+ *   when the tab is hidden, the canvas is off screen, or the component says
+ *   nothing is moving.
+ * - useEnabled: `active` flag plus an optional `from`/`to` date window.
+ * - HeightMap: cheap "stuff piles up on top of an element" accumulation.
+ * - A few math helpers.
+ *
+ * No dependencies. Keep it that way.
+ */
+import { useEffect, useRef, useState, type RefObject } from 'react'
+
+export const TAU = Math.PI * 2
+export const clamp = (v: number, lo: number, hi: number) => (v < lo ? lo : v > hi ? hi : v)
+export const lerp = (a: number, b: number, t: number) => a + (b - a) * t
+/** Random number in [lo, hi). */
+export const rand = (lo = 0, hi = 1) => lo + Math.random() * (hi - lo)
+export const pick = <T,>(list: readonly T[]): T => list[(Math.random() * list.length) | 0]
+
+/* ------------------------------------------------------------------ */
+/* Reduced motion                                                      */
+/* ------------------------------------------------------------------ */
+
+const RM = '(prefers-reduced-motion: reduce)'
+
+export function prefersReducedMotion(): boolean {
+  return typeof matchMedia === 'function' && matchMedia(RM).matches
+}
+
+export function useReducedMotion(): boolean {
+  const [reduced, setReduced] = useState(false)
+  useEffect(() => {
+    const mq = matchMedia(RM)
+    const sync = () => setReduced(mq.matches)
+    sync()
+    mq.addEventListener('change', sync)
+    return () => mq.removeEventListener('change', sync)
+  }, [])
+  return reduced
+}
+
+/* ------------------------------------------------------------------ */
+/* Scheduling                                                          */
+/* ------------------------------------------------------------------ */
+
+/** Props every antic accepts. */
+export interface AnticProps {
+  /** Turn the antic off without unmounting it. Default `true`. */
+  active?: boolean
+  /** Start of the yearly window, `"MM-DD"`. Needs `to`. */
+  from?: string
+  /** End of the yearly window, `"MM-DD"`, inclusive. May wrap past new year. */
+  to?: string
+}
+
+/** Is `now` inside the yearly `"MM-DD"` window? No window means always. */
+export function inWindow(from?: string, to?: string, now: Date = new Date()): boolean {
+  if (!from || !to) return true
+  const n = (now.getMonth() + 1) * 100 + now.getDate()
+  const f = +from.replace('-', '')
+  const t = +to.replace('-', '')
+  return f <= t ? n >= f && n <= t : n >= f || n <= t
+}
+
+/** Resolves `active` + `from`/`to` after mount (so server and client agree). */
+export function useEnabled({ active = true, from, to }: AnticProps): boolean {
+  const [on, setOn] = useState(false)
+  useEffect(() => setOn(active && inWindow(from, to)), [active, from, to])
+  return on
+}
+
+/* ------------------------------------------------------------------ */
+/* Canvas loop                                                         */
+/* ------------------------------------------------------------------ */
+
+export interface Pointer {
+  /** Position in canvas CSS pixels. Far off screen until the pointer moves. */
+  x: number
+  y: number
+  /** Smoothed velocity in px/s. */
+  vx: number
+  vy: number
+  down: boolean
+  /** Pointer is over the canvas box. False once the mouse leaves the window or a finger lifts. */
+  inside: boolean
+}
+
+export interface Frame {
+  ctx: CanvasRenderingContext2D
+  canvas: HTMLCanvasElement
+  /** Canvas size in CSS pixels. */
+  w: number
+  h: number
+  /** Seconds since the previous frame, capped at 0.05. */
+  dt: number
+  /** Seconds this loop has been running. */
+  t: number
+  pointer: Pointer
+  /** The user asked for reduced motion: draw a still frame and return false. */
+  reduced: boolean
+}
+
+/** Return `false` to put the loop to sleep until the next pointer event, resize or `wake()`. */
+export type Draw = (frame: Frame) => boolean | void
+
+export interface AnticCanvas {
+  ref: RefObject<HTMLCanvasElement | null>
+  /** Restart a sleeping loop. Safe to call any time. */
+  wake: () => void
+}
+
+/**
+ * Drives a canvas with a self-pausing animation loop.
+ * The canvas is sized to its CSS box (device pixel ratio capped at 2).
+ */
+export function useAnticCanvas(draw: Draw, enabled = true): AnticCanvas {
+  const ref = useRef<HTMLCanvasElement | null>(null)
+  const drawRef = useRef(draw)
+  drawRef.current = draw
+  const wakeRef = useRef<() => void>(() => {})
+
+  useEffect(() => {
+    const canvas = ref.current
+    const ctx = canvas?.getContext('2d')
+    if (!canvas || !ctx || !enabled) return
+
+    const pointer: Pointer = { x: -1e4, y: -1e4, vx: 0, vy: 0, down: false, inside: false }
+    const frame: Frame = { ctx, canvas, w: 0, h: 0, dt: 0, t: 0, pointer, reduced: prefersReducedMotion() }
+    let raf = 0
+    let last = 0
+    let onScreen = true
+    let moved = 0
+    // a tap can start and end between two frames: hold `down` until draw has seen it
+    let unseen = false
+    let lifted = false
+
+    const tick = (now: number) => {
+      raf = 0
+      frame.dt = clamp((now - last) / 1000, 0, 0.05)
+      last = now
+      frame.t += frame.dt
+      const keep = drawRef.current(frame)
+      unseen = false
+      if (lifted) {
+        lifted = pointer.down = false
+        wake()
+      }
+      pointer.vx *= 0.86
+      pointer.vy *= 0.86
+      if (keep !== false) wake()
+    }
+    const wake = () => {
+      if (raf || !onScreen || document.hidden) return
+      last = performance.now()
+      raf = requestAnimationFrame(tick)
+    }
+    wakeRef.current = wake
+
+    const resize = () => {
+      const r = canvas.getBoundingClientRect()
+      const dpr = Math.min(window.devicePixelRatio || 1, 2)
+      frame.w = r.width
+      frame.h = r.height
+      canvas.width = Math.round(r.width * dpr)
+      canvas.height = Math.round(r.height * dpr)
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+      wake()
+    }
+    const onPointer = (e: PointerEvent) => {
+      if (e.type === 'pointerout') {
+        // the mouse left the window, or a finger was lifted
+        if (!e.relatedTarget) pointer.inside = false
+        return wake()
+      }
+      const r = canvas.getBoundingClientRect()
+      const x = e.clientX - r.left
+      const y = e.clientY - r.top
+      const now = performance.now()
+      const ms = Math.max(now - moved, 8)
+      if (e.type === 'pointermove' && pointer.x > -1e3) {
+        pointer.vx = lerp(pointer.vx, ((x - pointer.x) / ms) * 1000, 0.5)
+        pointer.vy = lerp(pointer.vy, ((y - pointer.y) / ms) * 1000, 0.5)
+      }
+      moved = now
+      pointer.x = x
+      pointer.y = y
+      pointer.inside = x >= 0 && y >= 0 && x <= r.width && y <= r.height
+      if (e.type === 'pointerdown') {
+        pointer.down = unseen = true
+        lifted = false
+      } else if (e.type !== 'pointermove') {
+        if (unseen) lifted = true
+        else pointer.down = false
+      }
+      wake()
+    }
+
+    const ro = new ResizeObserver(resize)
+    ro.observe(canvas)
+    const io = new IntersectionObserver((entries) => {
+      onScreen = entries[entries.length - 1].isIntersecting // the latest state wins
+      wake()
+    })
+    io.observe(canvas)
+    const events = ['pointermove', 'pointerdown', 'pointerup', 'pointercancel', 'pointerout'] as const
+    for (const type of events) window.addEventListener(type, onPointer, { passive: true })
+    document.addEventListener('visibilitychange', wake)
+    resize()
+
+    return () => {
+      cancelAnimationFrame(raf)
+      ro.disconnect()
+      io.disconnect()
+      for (const type of events) window.removeEventListener(type, onPointer)
+      document.removeEventListener('visibilitychange', wake)
+      wakeRef.current = () => {}
+      ctx.clearRect(0, 0, frame.w, frame.h)
+    }
+  }, [enabled])
+
+  return { ref, wake: () => wakeRef.current() }
+}
+
+/* ------------------------------------------------------------------ */
+/* Height map                                                          */
+/* ------------------------------------------------------------------ */
+
+/**
+ * A row of columns along the top edge of an element. Things land on it,
+ * pile up, slump sideways and can be scooped away. Far cheaper than physics.
+ */
+export class HeightMap {
+  h: Float32Array
+  step: number
+
+  constructor(width: number, step = 4) {
+    this.step = step
+    this.h = new Float32Array(Math.max(2, Math.ceil(width / step) + 1))
+  }
+
+  private i(x: number) {
+    return clamp(Math.round(x / this.step), 0, this.h.length - 1)
+  }
+
+  /** Height at x (px from the left edge). */
+  at(x: number): number {
+    return this.h[this.i(x)]
+  }
+
+  /** Drop `amount` at x, spread over neighbours, never above `max`. */
+  add(x: number, amount: number, max: number) {
+    const c = this.i(x)
+    for (let d = -2; d <= 2; d++) {
+      const j = c + d
+      if (j < 0 || j >= this.h.length) continue
+      this.h[j] = Math.min(max, this.h[j] + amount * (1 - Math.abs(d) / 3))
+    }
+  }
+
+  /** Scoop everything within `radius` of x. Returns how much was removed. */
+  take(x: number, radius: number, strength = 1): number {
+    let taken = 0
+    const from = this.i(x - radius)
+    const to = this.i(x + radius)
+    for (let j = from; j <= to; j++) {
+      const fall = 1 - Math.abs(j * this.step - x) / (radius + this.step)
+      const cut = this.h[j] * clamp(fall * strength, 0, 1)
+      this.h[j] -= cut
+      taken += cut
+    }
+    return taken
+  }
+
+  /** Let steep piles slump. Call once per frame. */
+  settle(dt: number, rate = 6) {
+    const h = this.h
+    const k = Math.min(1, rate * dt)
+    for (let j = 1; j < h.length - 1; j++) {
+      h[j] += ((h[j - 1] + h[j + 1]) / 2 - h[j]) * k * 0.5
+    }
+  }
+}
+
+export { AnticHost, AnticOverlay, type HostProps } from './host'

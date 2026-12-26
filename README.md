@@ -9,13 +9,10 @@
 174 tiny, playful React components for festivals, downtime, waiting, wins and easter eggs.<br>
 Snow piles up on *your* prompt box. Confetti lands on *your* buttons.
 
-<a href="https://github.com/sumithprabhu/antics"><img alt="npm: coming soon" src="https://img.shields.io/badge/npm-coming%20soon-ffd166?style=flat-square&labelColor=0b0d12"></a> <a href="https://github.com/sumithprabhu/antics/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/sumithprabhu/antics?style=flat-square&labelColor=0b0d12&color=ffd166"></a> <a href="https://github.com/sumithprabhu/antics/commits/main"><img alt="Last commit" src="https://img.shields.io/github/last-commit/sumithprabhu/antics?style=flat-square&labelColor=0b0d12&color=ffd166"></a> <a href="https://github.com/sumithprabhu/antics/blob/main/LICENSE"><img alt="license MIT" src="https://img.shields.io/badge/license-MIT-7ee2a8?style=flat-square&labelColor=0b0d12"></a>
+<a href="https://www.npmjs.com/package/antics"><img alt="npm version" src="https://img.shields.io/npm/v/antics?style=flat-square&labelColor=0b0d12&color=ffd166"></a> <a href="https://www.npmjs.com/package/antics"><img alt="npm downloads" src="https://img.shields.io/npm/dm/antics?style=flat-square&labelColor=0b0d12&color=ffd166"></a> <a href="https://github.com/sumithprabhu/antics/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/sumithprabhu/antics?style=flat-square&labelColor=0b0d12&color=ffd166"></a> <a href="https://github.com/sumithprabhu/antics/commits/main"><img alt="Last commit" src="https://img.shields.io/github/last-commit/sumithprabhu/antics?style=flat-square&labelColor=0b0d12&color=ffd166"></a> <a href="https://github.com/sumithprabhu/antics/blob/main/LICENSE"><img alt="license MIT" src="https://img.shields.io/badge/license-MIT-7ee2a8?style=flat-square&labelColor=0b0d12"></a>
 <br>
 <a href="#components"><img alt="components 174" src="https://img.shields.io/badge/components-174-ffd166?style=flat-square&labelColor=0b0d12"></a> <a href="https://react.dev"><img alt="React 18+" src="https://img.shields.io/badge/React-18+-61dafb?style=flat-square&labelColor=0b0d12&logo=react"></a> <a href="https://www.typescriptlang.org"><img alt="TypeScript included" src="https://img.shields.io/badge/TypeScript-included-3178c6?style=flat-square&labelColor=0b0d12&logo=typescript"></a> <a href="https://github.com/sumithprabhu/antics"><img alt="dependencies 0" src="https://img.shields.io/badge/dependencies-0-7ee2a8?style=flat-square&labelColor=0b0d12"></a> <a href="https://github.com/sumithprabhu/antics/blob/main/CONTRIBUTING.md"><img alt="PRs welcome" src="https://img.shields.io/badge/PRs-welcome-7ee2a8?style=flat-square&labelColor=0b0d12"></a>
 
-<!-- Once published to npm, replace the "npm: coming soon" badge with these live ones:
-<a href="https://www.npmjs.com/package/antics"><img alt="npm version" src="https://img.shields.io/npm/v/antics?style=flat-square&labelColor=0b0d12&color=ffd166"></a> <a href="https://www.npmjs.com/package/antics"><img alt="npm downloads" src="https://img.shields.io/npm/dm/antics?style=flat-square&labelColor=0b0d12&color=ffd166"></a>
--->
 
 **[Play with them all](https://antics-ui.vercel.app/discover)** · [Quick start](#quick-start) · [Components](#components) · [Props](#props) · [Contributing](#contributing)
 
@@ -50,9 +47,6 @@ Snow piles up on *your* prompt box. Confetti lands on *your* buttons.
 </table>
 
 ## Quick start
-
-> [!NOTE]
-> The first npm release is on its way. Until then, [run it from source](#develop).
 
 ```bash
 npm install antics

@@ -1,0 +1,30 @@
+import { COMMON_PROPS, type AnticMeta } from '../../types'
+
+export const meta: AnticMeta = {
+  slug: "order-box-tape-seal",
+  name: "OrderBoxTapeSeal",
+  title: "Sealed Order Box",
+  category: "wins",
+  goes: ["card", "page"],
+  catalogId: "M0658",
+  since: "0.4.0",
+  description: "A cardboard box that packs itself when the order is confirmed: the things drop in, the flaps fold shut, tape runs along the seam and the label slaps on. Pick it up to shake it and feel the contents knock, or throw it and watch it thump down.",
+  tags: ["order", "box", "package", "shake", "physics"],
+  tech: "canvas",
+  interaction: ["drag", "click", "keys"],
+  reducedMotion: "The box is open or sealed, without the packing or any movement.",
+  maxObjects: 56,
+  props: [
+    { name: "sealed", type: "boolean", default: "false", description: "Set it to true when the order is confirmed: the box is packed, taped and labelled." },
+    { name: "label", type: "string", default: "\"Order 1042\"", description: "Text on the label, for example the order number." },
+    { name: "items", type: "number", default: "3", description: "Number of things in the box.", range: [0, 6, 1] },
+    { name: "size", type: "number", default: "170", description: "Width of the box in px.", range: [110, 220, 10] },
+    { name: "color", type: "string", default: "\"#d3a066\"", description: "Cardboard colour." },
+    { name: "tape", type: "string", default: "\"#5ec8b0\"", description: "Tape colour." },
+    { name: "itemColors", type: "string[]", default: "[\"#ff7a90\",\"#6aa8ff\",\"#ffd166\",\"#b28cff\"]", description: "Colours of the things inside." },
+    { name: "onSealed", type: "() => void", description: "Called when the label is on." },
+    ...COMMON_PROPS,
+  ],
+  usage: `<OrderBoxTapeSeal sealed={order.confirmed} label={order.number} items={order.items.length} />`,
+  tryIt: "Place the order, then grab the box and shake it.",
+}

@@ -6,12 +6,12 @@
 
 **Components for the moments your app forgets.**
 
-177 tiny, playful React components for festivals, downtime, waiting, wins and easter eggs.<br>
+174 tiny, playful React components for festivals, downtime, waiting, wins and easter eggs.<br>
 Snow piles up on *your* prompt box. Confetti lands on *your* buttons.
 
 <a href="https://github.com/sumithprabhu/antics"><img alt="npm: coming soon" src="https://img.shields.io/badge/npm-coming%20soon-ffd166?style=flat-square&labelColor=0b0d12"></a> <a href="https://github.com/sumithprabhu/antics/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/sumithprabhu/antics?style=flat-square&labelColor=0b0d12&color=ffd166"></a> <a href="https://github.com/sumithprabhu/antics/commits/main"><img alt="Last commit" src="https://img.shields.io/github/last-commit/sumithprabhu/antics?style=flat-square&labelColor=0b0d12&color=ffd166"></a> <a href="https://github.com/sumithprabhu/antics/blob/main/LICENSE"><img alt="license MIT" src="https://img.shields.io/badge/license-MIT-7ee2a8?style=flat-square&labelColor=0b0d12"></a>
 <br>
-<a href="#components"><img alt="components 177" src="https://img.shields.io/badge/components-177-ffd166?style=flat-square&labelColor=0b0d12"></a> <a href="https://react.dev"><img alt="React 18+" src="https://img.shields.io/badge/React-18+-61dafb?style=flat-square&labelColor=0b0d12&logo=react"></a> <a href="https://www.typescriptlang.org"><img alt="TypeScript included" src="https://img.shields.io/badge/TypeScript-included-3178c6?style=flat-square&labelColor=0b0d12&logo=typescript"></a> <a href="https://github.com/sumithprabhu/antics"><img alt="dependencies 0" src="https://img.shields.io/badge/dependencies-0-7ee2a8?style=flat-square&labelColor=0b0d12"></a> <a href="https://github.com/sumithprabhu/antics/blob/main/CONTRIBUTING.md"><img alt="PRs welcome" src="https://img.shields.io/badge/PRs-welcome-7ee2a8?style=flat-square&labelColor=0b0d12"></a>
+<a href="#components"><img alt="components 174" src="https://img.shields.io/badge/components-174-ffd166?style=flat-square&labelColor=0b0d12"></a> <a href="https://react.dev"><img alt="React 18+" src="https://img.shields.io/badge/React-18+-61dafb?style=flat-square&labelColor=0b0d12&logo=react"></a> <a href="https://www.typescriptlang.org"><img alt="TypeScript included" src="https://img.shields.io/badge/TypeScript-included-3178c6?style=flat-square&labelColor=0b0d12&logo=typescript"></a> <a href="https://github.com/sumithprabhu/antics"><img alt="dependencies 0" src="https://img.shields.io/badge/dependencies-0-7ee2a8?style=flat-square&labelColor=0b0d12"></a> <a href="https://github.com/sumithprabhu/antics/blob/main/CONTRIBUTING.md"><img alt="PRs welcome" src="https://img.shields.io/badge/PRs-welcome-7ee2a8?style=flat-square&labelColor=0b0d12"></a>
 
 <!-- Once published to npm, replace the "npm: coming soon" badge with these live ones:
 <a href="https://www.npmjs.com/package/antics"><img alt="npm version" src="https://img.shields.io/npm/v/antics?style=flat-square&labelColor=0b0d12&color=ffd166"></a> <a href="https://www.npmjs.com/package/antics"><img alt="npm downloads" src="https://img.shields.io/npm/dm/antics?style=flat-square&labelColor=0b0d12&color=ffd166"></a>
@@ -43,7 +43,7 @@ Snow piles up on *your* prompt box. Confetti lands on *your* buttons.
 <td width="33%" align="center"><img src="https://raw.githubusercontent.com/sumithprabhu/antics/main/.github/assets/grid-snake-game.gif" alt="Grid Snake Game demo"><br><b>Grid Snake Game</b><br><sub>type "snake" on a heatmap</sub></td>
 </tr>
 <tr>
-<td width="33%" align="center"><img src="https://raw.githubusercontent.com/sumithprabhu/antics/main/.github/assets/logo-tap-gravity.gif" alt="Logo Tap Gravity demo"><br><b>Logo Tap Gravity</b><br><sub>click the logo five times</sub></td>
+<td width="33%" align="center"><img src="https://raw.githubusercontent.com/sumithprabhu/antics/main/.github/assets/mystery-egg-crack.gif" alt="Cracking Egg demo"><br><b>Cracking Egg</b><br><sub>five taps to hatch it</sub></td>
 <td width="33%" align="center"><img src="https://raw.githubusercontent.com/sumithprabhu/antics/main/.github/assets/domino-topple-text.gif" alt="Domino Topple Text demo"><br><b>Domino Topple Text</b><br><sub>push a letter over</sub></td>
 <td width="33%" align="center"><img src="https://raw.githubusercontent.com/sumithprabhu/antics/main/.github/assets/ripple-pond-click.gif" alt="Pond Ripple Click demo"><br><b>Pond Ripple Click</b><br><sub>every click makes waves</sub></td>
 </tr>
@@ -77,7 +77,7 @@ Import one component at a time, as above, or from the root with `import { SnowPi
 
 ## Components
 
-177 components in 8 categories, organised by when you would use them. Open a category to see what is inside.
+174 components in 8 categories, organised by when you would use them. Open a category to see what is inside.
 
 <details open>
 <summary><b>Seasons & weather</b> (14): Snow, leaves, fog and fireflies that land on your UI.</summary>
@@ -143,13 +143,12 @@ Import one component at a time, as above, or from the root with `import { SnowPi
 </details>
 
 <details>
-<summary><b>Downtime & errors</b> (27): Offline, 404 and empty states people actually enjoy.</summary>
+<summary><b>Downtime & errors</b> (25): Offline, 404 and empty states people actually enjoy.</summary>
 
 | Component | Import | What it does |
 | --- | --- | --- |
 | [404 Digit Breakout](https://github.com/sumithprabhu/antics/tree/main/packages/antics/src/components/404-digit-breakout) | `antics/404-digit-breakout` | The digits 404 are built from bricks under your not-found message. |
 | [404 Fridge Magnets](https://github.com/sumithprabhu/antics/tree/main/packages/antics/src/components/404-fridge-magnets) | `antics/404-fridge-magnets` | The page-not-found message is spelled in fridge magnets, with a few spare letters. |
-| [Cone Bowling](https://github.com/sumithprabhu/antics/tree/main/packages/antics/src/components/maintenance-cone-bowling) | `antics/maintenance-cone-bowling` | Traffic cones stand in a triangle on a stretch of road under your maintenance message, with a bowling ball in front. |
 | [Countdown Yo-yo](https://github.com/sumithprabhu/antics/tree/main/packages/antics/src/components/reconnect-countdown-yoyo) | `antics/reconnect-countdown-yoyo` | The retry countdown is printed on a yo-yo hanging from your reconnecting banner. |
 | [Curtain Tug](https://github.com/sumithprabhu/antics/tree/main/packages/antics/src/components/coming-soon-curtain-tug) | `antics/coming-soon-curtain-tug` | A stage curtain hangs over the tile of a feature that is not out yet. |
 | [Empty Cart Roller](https://github.com/sumithprabhu/antics/tree/main/packages/antics/src/components/empty-cart-roller) | `antics/empty-cart-roller` | An empty shopping cart stands on the floor of your empty cart page, next to a few suggested products. |
@@ -173,7 +172,6 @@ Import one component at a time, as above, or from the root with `import { SnowPi
 | [Tear-off Launch Calendar](https://github.com/sumithprabhu/antics/tree/main/packages/antics/src/components/launch-tearoff-calendar) | `antics/launch-tearoff-calendar` | A block calendar counting the days to launch. |
 | [Tear-off Missing Poster](https://github.com/sumithprabhu/antics/tree/main/packages/antics/src/components/404-tearoff-poster) | `antics/404-tearoff-poster` | A "missing" poster for the page that is not there, pinned up with a fringe of tear-off tabs. |
 | [Tin Can Phone](https://github.com/sumithprabhu/antics/tree/main/packages/antics/src/components/offline-tin-can-phone) | `antics/offline-tin-can-phone` | Two tin cans on a string sit under your offline message. |
-| [Zero Hoop](https://github.com/sumithprabhu/antics/tree/main/packages/antics/src/components/404-zero-hoop) | `antics/404-zero-hoop` | The zero in 404 is a hoop with a net, and each link on the page has its own ball. |
 
 </details>
 
@@ -299,7 +297,7 @@ Import one component at a time, as above, or from the root with `import { SnowPi
 </details>
 
 <details>
-<summary><b>Easter eggs & pets</b> (14): Hidden triggers, retro modes and a creature for your navbar.</summary>
+<summary><b>Easter eggs & pets</b> (13): Hidden triggers, retro modes and a creature for your navbar.</summary>
 
 | Component | Import | What it does |
 | --- | --- | --- |
@@ -310,7 +308,6 @@ Import one component at a time, as above, or from the root with `import { SnowPi
 | [Dungeon Map Sitemap](https://github.com/sumithprabhu/antics/tree/main/packages/antics/src/components/dungeon-map-sitemap) | `antics/dungeon-map-sitemap` | A secret word draws your sitemap over the wrapped area as a character-cell dungeon. |
 | [Grid Snake Game](https://github.com/sumithprabhu/antics/tree/main/packages/antics/src/components/grid-snake-game) | `antics/grid-snake-game` | A secret word starts a game of snake in the real cells of any grid you wrap, such as an activity heatmap. |
 | [Hidden Item Hunt](https://github.com/sumithprabhu/antics/tree/main/packages/antics/src/components/hidden-item-hunt) | `antics/hidden-item-hunt` | Tucks a handful of tiny objects behind the real buttons, headings and tiles of whatever you wrap, with only a tip showing. |
-| [Logo Tap Gravity](https://github.com/sumithprabhu/antics/tree/main/packages/antics/src/components/logo-tap-gravity) | `antics/logo-tap-gravity` | Tap the logo five times and gravity switches on: the real buttons, links and text inside whatever you wrap come loose and tumble into a heap you can drag, stack and throw. |
 | [Mirror World Mode](https://github.com/sumithprabhu/antics/tree/main/packages/antics/src/components/mirror-world-mode) | `antics/mirror-world-mode` | Type the app's name backwards and whatever you wrap swings round like a door and stays mirrored, left to right. |
 | [Navbar Pet Creature](https://github.com/sumithprabhu/antics/tree/main/packages/antics/src/components/navbar-pet-creature) | `antics/navbar-pet-creature` | A small sprout-headed creature lives on the top edge of your navbar. |
 | [Nineties Homepage Mode](https://github.com/sumithprabhu/antics/tree/main/packages/antics/src/components/nineties-homepage-mode) | `antics/nineties-homepage-mode` | A faint switch hides in the bottom-right corner of whatever you wrap. |

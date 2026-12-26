@@ -106,6 +106,8 @@ not edit `src/core` in the same change as a new component.
   demo button can fire them, dismiss with Escape and restore everything.
 - **Not a re-skin.** Do not duplicate the mechanic of an existing component.
   Check `src/components/` first.
+- Make it customisable: colours, sizes, counts and text come from props. Give number props a
+  `range` in `meta.ts` so the site can show a slider, and set `goes` to say what it is put on.
 - Set `meta.since` to the version the component ships in.
 
 ## Demo rules

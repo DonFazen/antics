@@ -13,6 +13,8 @@ export interface NavbarStringLightsProps extends AnticProps {
   sag?: number
   /** Rough width of one swag between two nails, in px. Default 150. */
   swag?: number
+  /** Scale of the bulbs, 0.5 to 2. Default 1. */
+  bulb?: number
   className?: string
   style?: CSSProperties
 }
@@ -37,12 +39,14 @@ export function NavbarStringLights({
   wire = '#5c6b63',
   sag = 24,
   swag = 150,
+  bulb = 1,
   className,
   style,
   ...schedule
 }: NavbarStringLightsProps) {
   const enabled = useEnabled(schedule)
-  const drop = sag + 38 // canvas reach below the element
+  const z = clamp(bulb, 0.5, 2)
+  const drop = sag + 16 + 22 * z // canvas reach below the element
   const s = useRef({
     rope: null as Rope | null,
     sig: 0,
@@ -152,13 +156,13 @@ export function NavbarStringLights({
             : 1) *
         (1 - off)
       const color = colors[((i - 1) / 2) % colors.length]
-      const near = Math.hypot(x[i] - px, y[i] + BULB - py) < 12 ? 1.16 : 1
+      const near = Math.hypot(x[i] - px, y[i] + BULB * z - py) < 12 * z ? 1.16 : 1
 
       ctx.save()
       ctx.translate(x[i], y[i])
       // hang square to the wire; a loosened bulb tilts and slips down a little
       ctx.rotate(Math.atan2(y[i + 1] - y[i - 1], x[i + 1] - x[i - 1]) + off * 0.45)
-      ctx.scale(near, near)
+      ctx.scale(near * z, near * z)
       ctx.fillStyle = wire
       ctx.fillRect(-2.5, -1, 5, 6)
       ctx.translate(0, off * 3.5)
@@ -193,7 +197,7 @@ export function NavbarStringLights({
       const box = c.getBoundingClientRect()
       const px = p.clientX - box.left
       const py = p.clientY - box.top - (box.height - drop)
-      for (let i = 1; i < r.n; i += 2) if (Math.hypot(r.x[i] - px, r.y[i] + BULB - py) < 12) return i
+      for (let i = 1; i < r.n; i += 2) if (Math.hypot(r.x[i] - px, r.y[i] + BULB * z - py) < 12 * z) return i
       return 0
     }
     const press = (e: PointerEvent) => {

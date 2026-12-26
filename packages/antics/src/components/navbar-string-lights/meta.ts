@@ -20,6 +20,7 @@ export const meta: AnticMeta = {
     { name: 'wire', type: 'string', default: '"#5c6b63"', description: 'Wire and socket colour.' },
     { name: 'sag', type: 'number', default: '24', description: 'How far each swag droops, in px.' },
     { name: 'swag', type: 'number', default: '150', description: 'Rough width of one swag between two nails, in px.' },
+    { name: 'bulb', type: 'number', default: '1', description: 'Scale of the bulbs, 0.5 to 2.' },
     ...COMMON_PROPS,
   ],
   usage: `<NavbarStringLights from="12-01" to="01-06">

@@ -18,6 +18,7 @@ export const meta: AnticMeta = {
     { name: 'children', type: 'ReactNode', description: 'The element petals fall past. Caught petals are pressed along its top edge.' },
     { name: 'rate', type: 'number', default: '1.1', description: 'Petals per second.' },
     { name: 'goal', type: 'number', default: '12', description: 'Petals needed to fill the row, 3 to 24 (fewer on a narrow element).' },
+    { name: 'size', type: 'number', default: '1', description: 'Scale of the petals.' },
     { name: 'color', type: 'string', default: '"#ffc4d8"', description: 'Petal colour.' },
     { name: 'accent', type: 'string', default: '"#f58fb4"', description: 'Second, deeper petal colour.' },
     { name: 'onCatch', type: '(count: number) => void', description: 'Called for each catch, with how many are in the row.' },

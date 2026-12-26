@@ -8,6 +8,8 @@ export interface SakuraPetalCatchProps extends AnticProps {
   rate?: number
   /** Petals needed to fill the row, 3 to 24 (fewer on a narrow element). Default 12. */
   goal?: number
+  /** Scale of the petals. Default 1. */
+  size?: number
   /** Petal colour. Default pale pink. */
   color?: string
   /** Second, deeper petal colour. Default rose pink. */
@@ -53,6 +55,7 @@ export function SakuraPetalCatch({
   children,
   rate = 1.1,
   goal = 12,
+  size = 1,
   color = '#ffc4d8',
   accent = '#f58fb4',
   onCatch,
@@ -71,7 +74,7 @@ export function SakuraPetalCatch({
   }).current
 
   const add = (x: number, y: number, st: number): Petal => {
-    const p = { x, y, vx: 0, vy: rand(30, 55), rot: st ? rand(-0.45, 0.45) : rand(0, TAU), vr: rand(-2, 2), ph: rand(0, TAU), r: rand(4.6, 6.6), st, c: 0, x0: 0, y0: 0, slot: st ? s.count++ : 0 }
+    const p = { x, y, vx: 0, vy: rand(30, 55), rot: st ? rand(-0.45, 0.45) : rand(0, TAU), vr: rand(-2, 2), ph: rand(0, TAU), r: rand(4.6, 6.6) * size, st, c: 0, x0: 0, y0: 0, slot: st ? s.count++ : 0 }
     s.petals.push(p)
     return p
   }

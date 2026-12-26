@@ -287,4 +287,15 @@ export class HeightMap {
   }
 }
 
+/**
+ * A ref that makes an element unreachable by pointer, keyboard and screen reader while `on`.
+ * React 18 drops the `inert` attribute, so it is set on the element itself. `also` is filled as usual.
+ */
+export const inert =
+  (on: boolean, also?: { current: unknown }) =>
+  (el: HTMLElement | null): void => {
+    if (also) also.current = el
+    if (el) el.inert = on
+  }
+
 export { AnticHost, AnticOverlay, type HostProps } from './host'

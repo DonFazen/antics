@@ -25,7 +25,7 @@ const KEEP: Record<string, string[]> = {
   'hidden-item-hunt': ['seed'],
 }
 
-/** Slider limits, [min, max, step], for every number a page lets you change. */
+/** Slider limits for the first components. Newer ones carry theirs as `range` in meta.ts. */
 const RANGE: Record<string, Record<string, [number, number, number?]>> = {
   '404-digit-breakout': { height: [150, 280] },
   '404-fridge-magnets': { size: [16, 44] },
@@ -166,7 +166,7 @@ export function controlsFor(antic: Antic, base: Record<string, unknown>): Contro
     if (/=>|CSSProperties/.test(p.type) || /[ /]/.test(p.name)) continue
     const initial = base[p.name] ?? parse(p.default)
     const common = { name: p.name, label: words(p.name), help: p.description, initial }
-    const range = RANGE[antic.slug]?.[p.name]
+    const range = p.range ?? RANGE[antic.slug]?.[p.name]
     const options = [...p.type.matchAll(/'([^']+)'|"([^"]+)"|(-?\d+)/g)].map((m) => m[1] ?? m[2] ?? Number(m[3]))
 
     if (range) {

@@ -15,7 +15,12 @@ export interface PropDoc {
   type: string
   default?: string
   description: string
+  /** Sensible slider limits for a number, `[min, max, step]`. Gives it a control on the site. */
+  range?: [min: number, max: number, step?: number]
 }
+
+/** What a component is put on. */
+export type Place = 'button' | 'bar' | 'input' | 'card' | 'text' | 'page'
 
 export interface AnticMeta {
   /** kebab-case, same as the folder name and the import path `antics/<slug>`. */
@@ -25,6 +30,8 @@ export interface AnticMeta {
   /** Human title. */
   title: string
   category: CategoryId
+  /** What it goes on, best fit first. */
+  goes?: Place[]
   /** Internal idea number, if it has one. */
   catalogId?: string
   /** One or two sentences: what you see, what it attaches to, how you play. */

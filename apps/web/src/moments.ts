@@ -1,8 +1,8 @@
 // How people look for a component: what is the moment, and where does it go?
-import type { CategoryId } from '../../../packages/antics/src/types'
+import type { CategoryId, Place } from '../../../packages/antics/src/types'
 
 export type Moment = 'season' | 'win' | 'wait' | 'broke' | 'fun'
-export type Place = 'button' | 'bar' | 'input' | 'card' | 'text' | 'page'
+export type { Place }
 
 export const MOMENTS: { id: Moment; title: string; blurb: string }[] = [
   { id: 'season', title: 'Festivals & seasons', blurb: 'Snow, Diwali, Halloween, Lunar New Year. Sorted by what comes next.' },

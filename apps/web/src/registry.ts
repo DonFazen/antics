@@ -34,7 +34,7 @@ export const ANTICS: Antic[] = metas
     const meta = mod.meta
     const moment = MOMENT_OF[meta.category]
     const momentTitle = MOMENTS.find((m) => m.id === moment)!.title
-    const places = placesOf(meta.slug)
+    const places = meta.goes ?? placesOf(meta.slug)
     return {
       ...meta,
       loadDemo: demoModules[path.replace(/meta\.ts$/, 'demo.tsx')],

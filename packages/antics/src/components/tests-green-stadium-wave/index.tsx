@@ -8,6 +8,10 @@ export interface TestsGreenStadiumWaveProps extends AnticProps {
   trigger?: unknown
   /** How high the seats jump: `'low'` 5px, `'medium'` 9px, `'high'` 14px and the wave comes back again. Default `'medium'`. */
   intensity?: 'low' | 'medium' | 'high'
+  /** How high the seats jump, in px. Overrides the height `intensity` picks. */
+  height?: number
+  /** How fast the wave runs. Default 1. */
+  speed?: number
   /** Let a click on a seat start a small wave from there. Default `true`. */
   interactive?: boolean
   className?: string
@@ -27,6 +31,8 @@ export function TestsGreenStadiumWave({
   children,
   trigger,
   intensity = 'medium',
+  height,
+  speed = 1,
   interactive = true,
   className,
   style,
@@ -34,6 +40,8 @@ export function TestsGreenStadiumWave({
 }: TestsGreenStadiumWaveProps) {
   const enabled = useEnabled(schedule)
   const reduced = useReducedMotion()
+  const top = height ?? HOP[intensity]
+  const pace = 1 / clamp(speed, 0.1, 10)
   const box = useRef<HTMLDivElement | null>(null)
   const seen = useRef(trigger)
   const s = useRef({ anims: [] as Animation[][] }).current
@@ -50,7 +58,7 @@ export function TestsGreenStadiumWave({
             { transform: 'translateY(0) scale(1.12,.86)', filter: 'brightness(1)', offset: 0.72, easing: 'ease-out' },
             { transform: still, filter: 'brightness(1)' },
           ],
-      { duration: DURATION, delay },
+      { duration: DURATION * pace, delay: delay * pace },
     )
     s.anims[i].push(a)
   }
@@ -79,7 +87,7 @@ export function TestsGreenStadiumWave({
   useEffect(() => {
     if (seen.current === trigger) return
     seen.current = trigger
-    if (enabled) wave(0, MAX_SEATS, HOP[intensity], intensity === 'high')
+    if (enabled) wave(0, MAX_SEATS, top, intensity === 'high')
   }, [trigger])
 
   useEffect(
@@ -94,7 +102,7 @@ export function TestsGreenStadiumWave({
     if (!enabled || !interactive || !el) return
     const seat = (e.target as Element).closest?.('[data-seat]')
     const i = seat ? Array.prototype.indexOf.call(el.children, seat) : -1
-    if (i >= 0 && i < MAX_SEATS) wave(i, REACH, HOP[intensity] * 0.8, false)
+    if (i >= 0 && i < MAX_SEATS) wave(i, REACH, top * 0.8, false)
   }
 
   return (

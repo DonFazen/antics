@@ -239,7 +239,7 @@ export function SnowPile({
       s.spawn += dt * density
       while (s.spawn >= 1 && s.flakes.length < MAX_FLAKES) {
         s.spawn--
-        s.flakes.push({ x: rand(0, w), y: -6, vx: 0, vy: rand(28, 70), r: rand(1, 2.8), g: 0 })
+        s.flakes.push({ x: rand(0, w), y: -6, vx: 0, vy: rand(40, 70), r: rand(1.2, 2.8), g: 0 })
       }
       ctx.beginPath()
       for (let i = s.flakes.length - 1; i >= 0; i--) {

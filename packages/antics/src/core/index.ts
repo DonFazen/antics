@@ -220,7 +220,11 @@ export function useAnticCanvas(draw: Draw, enabled = true): AnticCanvas {
     }
   }, [enabled])
 
-  return { ref, wake: () => wakeRef.current() }
+  // new props may look different: draw them even if the loop is asleep
+  const wake = () => wakeRef.current()
+  useEffect(wake)
+
+  return { ref, wake }
 }
 
 /* ------------------------------------------------------------------ */

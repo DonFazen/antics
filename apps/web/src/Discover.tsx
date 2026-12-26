@@ -1,235 +1,249 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, NavLink, useParams, useSearchParams } from 'react-router-dom'
-import { ANTICS, CATEGORIES, GROUPS, IN_SEASON, NEW, TAGS, bySlug, related, search, sorted, type Antic, type Sort } from './registry'
-import { AnticCard, Badges, Code, MiniCard, Preview, Tags, TopBar } from './ui'
+import { Customise } from './Customise'
+import { withProps } from './controls'
+import { MOMENTS, PLACES } from './moments'
+import { ANTICS, BEST, GROUPS, bySlug, daysUntil, related, search, type Antic } from './registry'
+import { pick, useTaste, type TasteState } from './taste'
+import { useTweaks } from './tweak'
+import { AnticCard, Badges, Code, Heart, MiniCard, Preview, Tags, TopBar } from './ui'
 
 const PAGE = 12
-
-/* ---------- sidebar ---------- */
-
-const remembered = (): Record<string, boolean> => {
-  try {
-    return JSON.parse(localStorage.getItem('antics:groups') ?? '{}')
-  } catch {
-    return {}
-  }
-}
-
-function Sidebar({ slug, category }: { slug?: string; category?: string }) {
-  const [q, setQ] = useState('')
-  const [open, setOpen] = useState(remembered)
-  const needle = q.trim()
-  const here = category ?? (slug ? bySlug.get(slug)?.category : undefined)
-
-  const toggle = (id: string, value: boolean) => {
-    const next = { ...open, [id]: value }
-    setOpen(next)
-    try {
-      localStorage.setItem('antics:groups', JSON.stringify(next))
-    } catch {
-      /* private mode: the state just is not remembered */
-    }
-  }
-
-  return (
-    <aside className="sidebar">
-      <details open={typeof window === 'undefined' || window.innerWidth > 880 || (!slug && !category)}>
-        <summary>Browse components</summary>
-        <input
-          className="search"
-          type="search"
-          placeholder={`Filter ${ANTICS.length} components…`}
-          aria-label="Filter components"
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-        />
-        <NavLink end to="/discover" className="side-all">
-          All components <span className="count">{ANTICS.length}</span>
-        </NavLink>
-        {GROUPS.map(({ category: c, items }) => {
-          const shown = needle ? search(needle, items) : items
-          if (!shown.length) return null
-          // a filter opens everything; otherwise the current group, then whatever you left open
-          const isOpen = needle ? true : (open[c.id] ?? c.id === here)
-          return (
-            <div className="side-group" key={c.id}>
-              <button type="button" className="side-title" aria-expanded={isOpen} onClick={() => toggle(c.id, !isOpen)}>
-                <span className="caret" aria-hidden="true">
-                  ›
-                </span>
-                {c.title}
-                <span className="count">{shown.length}</span>
-              </button>
-              {isOpen && (
-                <>
-                  {shown.map((a) => (
-                    <NavLink key={a.slug} to={`/discover/${a.slug}`}>
-                      {a.title}
-                      {a.isNew && <span className="dot" title="New" />}
-                    </NavLink>
-                  ))}
-                  <NavLink to={`/discover/c/${c.id}`} end className="side-more">
-                    View all {items.length} →
-                  </NavLink>
-                </>
-              )}
-            </div>
-          )
-        })}
-        {needle && !GROUPS.some((g) => search(needle, g.items).length) && <p className="side-empty">Nothing matches “{q}”.</p>}
-      </details>
-    </aside>
-  )
-}
+/** The "Best of" tab stops here: past this it is just the whole list again. */
+const BEST_COUNT = 24
 
 /* ---------- browse ---------- */
 
-function Shelf({ title, items, to }: { title: string; items: Antic[]; to?: string }) {
-  if (!items.length) return null
-  return (
-    <section className="shelf">
-      <div className="shelf-head">
-        <h2>{title}</h2>
-        {to && <Link to={to}>View all {items.length} →</Link>}
-      </div>
-      <div className="shelf-row">
-        {items.slice(0, 8).map((a) => (
-          <MiniCard key={a.slug} antic={a} />
-        ))}
-      </div>
-    </section>
-  )
+function when(a: Antic): string {
+  const d = daysUntil(a)
+  if (!a.season || d >= 400) return 'Any time of year'
+  // drop the small print in brackets: the component page has it
+  const label = a.season.label.replace(/ *\(.*?\)/g, '')
+  if (!d) return `On now: ${label}`
+  return `${label}, ${d === 1 ? 'tomorrow' : d < 14 ? `in ${d} days` : d < 60 ? `in ${Math.round(d / 7)} weeks` : `in ${Math.round(d / 30)} months`}`
 }
 
-function Browse({ category, tag }: { category?: string; tag?: string }) {
-  const [params, setParams] = useSearchParams()
-  const q = params.get('q') ?? ''
-  const sort = (params.get('sort') as Sort) || 'featured'
-  const show = params.get('show') ?? ''
+function Grid({ items, state, note, help }: { items: Antic[]; state: TasteState; note?: (a: Antic) => string | undefined; help?: boolean }) {
   const [limit, setLimit] = useState(PAGE)
-  const cat = CATEGORIES.find((c) => c.id === category)
-
-  const set = (key: string, value: string) => {
-    const next = new URLSearchParams(params)
-    if (value) next.set(key, value)
-    else next.delete(key)
-    setParams(next, { replace: true })
+  const cards = items
+    .slice(0, limit)
+    .map((a) => <AnticCard key={a.slug} antic={a} note={note?.(a)} kept={state.taste.kept.includes(a.slug)} onKeep={() => state.flip('kept', a.slug)} />)
+  if (help && cards.length > 6) {
+    cards.splice(
+      6,
+      0,
+      <Link key="help" to="/discover/help" className="help-card">
+        <b>Not sure what you need?</b>
+        <span>Tell us the moment and where it goes, and we will find it.</span>
+        <span className="btn primary">Help me choose</span>
+      </Link>,
+    )
   }
-
-  const results = useMemo(() => {
-    let list = ANTICS
-    if (category) list = list.filter((a) => a.category === category)
-    if (tag) list = list.filter((a) => a.tags.includes(tag))
-    if (show === 'season') list = list.filter((a) => a.inSeason)
-    if (show === 'new') list = list.filter((a) => a.isNew)
-    return q.trim() ? search(q, list) : sorted(list, sort)
-  }, [category, tag, q, sort, show])
-
-  useEffect(() => setLimit(PAGE), [category, tag, q, sort, show])
-  useEffect(() => {
-    document.title = `${cat?.title ?? (tag ? `#${tag}` : 'Discover')} · antics`
-  }, [cat, tag])
-
-  const filtered = !!(q || show || category || tag)
-  const heading = cat?.title ?? (tag ? `#${tag}` : 'Discover')
-
   return (
     <>
-      <h1>{heading}</h1>
-      <p className="lede small">
-        {cat?.blurb ??
-          (tag
-            ? `Components tagged “${tag}”.`
-            : `${ANTICS.length} playful components for ${GROUPS.length} kinds of moment. Every preview on this page is live, so go ahead and poke them.`)}
-      </p>
-
-      <div className="filters">
-        <input
-          className="search big"
-          type="search"
-          placeholder="Search by name, tag or moment…"
-          aria-label="Search components"
-          value={q}
-          onChange={(e) => set('q', e.target.value)}
-        />
-        <select aria-label="Sort" value={sort} onChange={(e) => set('sort', e.target.value === 'featured' ? '' : e.target.value)} disabled={!!q.trim()}>
-          <option value="featured">Featured</option>
-          <option value="new">Newest</option>
-          <option value="az">A to Z</option>
-        </select>
-      </div>
-      <div className="chiprow">
-        <NavLink end to="/discover" className="fchip">
-          All <span>{ANTICS.length}</span>
-        </NavLink>
-        {GROUPS.map(({ category: c, items }) => (
-          <NavLink key={c.id} to={`/discover/c/${c.id}`} className="fchip">
-            {c.title} <span>{items.length}</span>
-          </NavLink>
-        ))}
-      </div>
-      <div className="chiprow">
-        {IN_SEASON.length > 0 && (
-          <button type="button" className={`fchip${show === 'season' ? ' active' : ''}`} onClick={() => set('show', show === 'season' ? '' : 'season')}>
-            In season now <span>{IN_SEASON.length}</span>
-          </button>
-        )}
-        {NEW.length > 0 && (
-          <button type="button" className={`fchip${show === 'new' ? ' active' : ''}`} onClick={() => set('show', show === 'new' ? '' : 'new')}>
-            New <span>{NEW.length}</span>
-          </button>
-        )}
-        {TAGS.slice(0, 10).map(({ tag: t }) => (
-          <NavLink key={t} to={`/discover/tag/${encodeURIComponent(t)}`} className="fchip quiet">
-            #{t}
-          </NavLink>
-        ))}
-      </div>
-
-      {!filtered && (
-        <>
-          <Shelf title="In season now" items={IN_SEASON} to="/discover?show=season" />
-          <Shelf title="New" items={NEW} to="/discover?show=new" />
-        </>
-      )}
-
-      <div className="result-head">
-        <h2>{filtered ? `${results.length} component${results.length === 1 ? '' : 's'}` : 'All components'}</h2>
-        {(q || show) && (
-          <button type="button" className="copy" onClick={() => setParams({}, { replace: true })}>
-            Clear filters
-          </button>
-        )}
-      </div>
-      {results.length ? (
-        <div className="agrid">
-          {results.slice(0, limit).map((a) => (
-            <AnticCard key={a.slug} antic={a} />
-          ))}
-        </div>
-      ) : (
-        <p className="empty">
-          Nothing matches. Try a moment like <b>loading</b>, <b>404</b> or <b>diwali</b>, or <Link to="/discover">see everything</Link>.
-        </p>
-      )}
-      {results.length > limit && (
+      <div className="agrid">{cards}</div>
+      {items.length > limit && (
         <button type="button" className="btn more" onClick={() => setLimit((n) => n + PAGE)}>
-          Show {Math.min(PAGE, results.length - limit)} more <span className="muted">· {results.length - limit} left</span>
+          Show more
         </button>
       )}
     </>
   )
 }
 
+/** Everything, A to Z, as plain text: quick to scan however long it gets. */
+function All() {
+  const letters = new Map<string, Antic[]>()
+  for (const a of ANTICS) {
+    const key = /[a-z]/i.test(a.title[0]) ? a.title[0].toUpperCase() : '#'
+    letters.set(key, [...(letters.get(key) ?? []), a])
+  }
+  return (
+    <div className="az">
+      {[...letters].map(([letter, items]) => (
+        <section key={letter}>
+          <h2>{letter}</h2>
+          {items.map((a) => (
+            <Link key={a.slug} to={`/discover/${a.slug}`}>
+              {a.title}
+            </Link>
+          ))}
+        </section>
+      ))}
+    </div>
+  )
+}
+
+function Help({ state }: { state: TasteState }) {
+  const { taste, flip } = state
+  const { moments, places, kept } = taste
+  // hearts count from the next visit or answer, so liking a card does not shuffle the page under the cursor
+  const { fits, close } = useMemo(() => pick(taste), [moments, places])
+  const why = new Map([...fits, ...close].map((r) => [r.antic.slug, r.why]))
+  const note = (a: Antic) => why.get(a.slug)
+  const answered = moments.length + places.length > 0
+  const key = [...moments, ...places].join()
+  return (
+    <>
+      <section className="ask">
+        <h2 id="ask-m">What is the moment?</h2>
+        <div role="group" aria-labelledby="ask-m">
+          {MOMENTS.map((m) => (
+            <button type="button" key={m.id} aria-pressed={moments.includes(m.id)} onClick={() => flip('moments', m.id)}>
+              {m.title}
+            </button>
+          ))}
+        </div>
+        <h2 id="ask-p">Where does it go?</h2>
+        <div role="group" aria-labelledby="ask-p">
+          {PLACES.map((p) => (
+            <button type="button" key={p.id} aria-pressed={places.includes(p.id)} onClick={() => flip('places', p.id)}>
+              {p.title}
+            </button>
+          ))}
+        </div>
+        <p>Tap any that fit. Your answers and likes stay in this browser.</p>
+      </section>
+      {answered && (
+        <>
+          <h2 className="ask-head">{fits.length ? `${fits.length} that fit${fits.length === 1 ? 's' : ''}` : 'Nothing fits both yet. These come close.'}</h2>
+          {fits.length > 0 && <Grid key={key} items={fits.map((r) => r.antic)} state={state} note={note} />}
+        </>
+      )}
+      {close.length > 0 && (!answered || fits.length < 6) && (
+        <>
+          {(!answered || fits.length > 0) && <h2 className="ask-head">{answered ? 'Close to it' : 'Because of what you liked'}</h2>}
+          <Grid key={`close${key}`} items={close.map((r) => r.antic).slice(0, 24)} state={state} note={note} />
+        </>
+      )}
+      {kept.length > 0 && (
+        <>
+          <h2 className="ask-head">You liked</h2>
+          <div className="liked">
+            {kept.map((slug) => (
+              <Link key={slug} to={`/discover/${slug}`}>
+                {bySlug.get(slug)!.title}
+              </Link>
+            ))}
+          </div>
+        </>
+      )}
+    </>
+  )
+}
+
+export type Tab = 'best' | 'all' | 'help'
+
+function Browse({ tab, moment, tag, state }: { tab: Tab; moment?: string; tag?: string; state: TasteState }) {
+  const [params, setParams] = useSearchParams()
+  // typed text lives here and is copied to the URL: reading it back from there loses letters when typing fast
+  const [q, setQ] = useState(params.get('q') ?? '')
+  const clear = () => setQ('')
+  const group = GROUPS.find((g) => g.id === moment)
+  const found = useMemo(() => (q.trim() ? search(q) : []), [q])
+  const name = group?.title ?? (tag ? `#${tag}` : tab === 'all' ? 'All components' : tab === 'help' ? 'Help me choose' : 'Discover')
+  useEffect(() => {
+    document.title = `${name} · antics`
+  }, [name])
+
+  // on a phone the tab row scrolls: bring the current one into sight
+  const tabs = useRef<HTMLElement>(null)
+  useEffect(() => {
+    const on = tabs.current?.querySelector<HTMLElement>('.active')
+    if (on) tabs.current!.scrollLeft = on.offsetLeft - tabs.current!.offsetLeft - 40
+  }, [])
+
+  const body = () => {
+    if (q.trim()) {
+      return found.length ? (
+        <Grid key={q} items={found} state={state} />
+      ) : (
+        <p className="empty">
+          Nothing matches “{q}”. Try a moment like <b>loading</b>, <b>404</b> or <b>diwali</b>, or let us <Link to="/discover/help" onClick={clear}>help you choose</Link>.
+        </p>
+      )
+    }
+    if (tag) {
+      return (
+        <>
+          <p className="tag-line">
+            Tagged <b>#{tag}</b>. <Link to="/discover">Clear</Link>
+          </p>
+          <Grid key={tag} items={BEST.filter((a) => a.tags.includes(tag))} state={state} />
+        </>
+      )
+    }
+    if (tab === 'all') return <All />
+    if (tab === 'help') return <Help state={state} />
+    if (group) return <Grid key={group.id} items={group.items} state={state} note={group.id === 'season' ? when : undefined} help />
+    return <Grid key="best" items={BEST.slice(0, BEST_COUNT)} state={state} help />
+  }
+
+  return (
+    <main className="browse">
+      <div className="browse-top">
+        <h1>Find a component to play with</h1>
+        <input
+          className="search big"
+          type="search"
+          placeholder="Search: snow, 404, button…"
+          aria-label="Search components"
+          value={q}
+          onChange={(e) => {
+            setQ(e.target.value)
+            setParams(e.target.value ? { q: e.target.value } : {}, { replace: true })
+          }}
+        />
+      </div>
+      <nav ref={tabs} className={`tabs${q.trim() ? ' off' : ''}`} onClick={clear} aria-label="Kinds of component">
+        <NavLink end to="/discover">
+          Best of
+        </NavLink>
+        {GROUPS.map((g) => (
+          <NavLink key={g.id} to={`/discover/c/${g.id}`}>
+            {g.title}
+          </NavLink>
+        ))}
+        <NavLink to="/discover/all">All</NavLink>
+        <NavLink to="/discover/help" className="tab-help">
+          Help me choose
+        </NavLink>
+      </nav>
+      {body()}
+    </main>
+  )
+}
+
 /* ---------- detail ---------- */
 
-function Detail({ antic }: { antic: Antic }) {
-  const siblings = ANTICS.filter((a) => a.category === antic.category)
+/** The component's neighbours, as docs readers expect. Nothing else. */
+function Sidebar({ antic }: { antic: Antic }) {
+  const group = GROUPS.find((g) => g.id === antic.moment)!
+  return (
+    <aside className="sidebar">
+      <details open={typeof window === 'undefined' || window.innerWidth > 880}>
+        <summary>More in {group.title}</summary>
+        <Link to={`/discover/c/${group.id}`} className="side-head">
+          {group.title}
+        </Link>
+        {group.items.map((a) => (
+          <NavLink key={a.slug} to={`/discover/${a.slug}`}>
+            {a.title}
+          </NavLink>
+        ))}
+      </details>
+    </aside>
+  )
+}
+
+function Detail({ antic, state }: { antic: Antic; state: TasteState }) {
+  const tweaks = useTweaks()
+  const siblings = GROUPS.find((g) => g.id === antic.moment)!.items
   const i = siblings.indexOf(antic)
   const prev = siblings[i - 1]
   const next = siblings[i + 1]
   const more = related(antic)
-  const usage = `import { ${antic.name} } from 'antics/${antic.slug}'\n\n${antic.usage}`
+  const usage = `import { ${antic.name} } from 'antics/${antic.slug}'\n\n${withProps(antic.usage, antic.name, tweaks.values)}`
 
   useEffect(() => {
     document.title = `${antic.title} · antics`
@@ -238,10 +252,13 @@ function Detail({ antic }: { antic: Antic }) {
 
   return (
     <article className="detail">
-      <Link className="crumb" to={`/discover/c/${antic.category}`}>
-        {antic.categoryTitle}
+      <Link className="crumb" to={`/discover/c/${antic.moment}`}>
+        ← {antic.momentTitle}
       </Link>
-      <h1>{antic.title}</h1>
+      <div className="detail-title">
+        <h1>{antic.title}</h1>
+        <Heart antic={antic} kept={state.taste.kept.includes(antic.slug)} onKeep={() => state.flip('kept', antic.slug)} />
+      </div>
       <p className="lede small">{antic.description}</p>
       <div className="chips">
         <Badges antic={antic} />
@@ -253,7 +270,8 @@ function Detail({ antic }: { antic: Antic }) {
         <Tags tags={antic.tags} link />
       </div>
 
-      <Preview antic={antic} />
+      <Preview antic={antic} tweaks={tweaks} />
+      <Customise antic={antic} tweaks={tweaks} />
 
       <h2>Install</h2>
       <Code code="npm install antics" plain />
@@ -324,29 +342,36 @@ function Detail({ antic }: { antic: Antic }) {
   )
 }
 
-export function Discover() {
-  const { slug, category, tag } = useParams()
+export function Discover({ tab = 'best' }: { tab?: Tab }) {
+  const { slug, moment, tag } = useParams()
+  const state = useTaste()
   const antic = slug ? bySlug.get(slug) : undefined
+  if (!slug) {
+    return (
+      <>
+        <TopBar search={false} />
+        <Browse key={`${tab}:${moment}:${tag}`} tab={tab} moment={moment} tag={tag} state={state} />
+      </>
+    )
+  }
   return (
     <>
       <TopBar />
-      <div className="shell">
-        <Sidebar slug={slug} category={category} />
-        <main className="content">
-          {slug && !antic ? (
-            <>
-              <h1>Not found</h1>
-              <p className="lede small">
-                There is no component called “{slug}”. <Link to="/discover">See all components.</Link>
-              </p>
-            </>
-          ) : antic ? (
-            <Detail antic={antic} key={antic.slug} />
-          ) : (
-            <Browse category={category} tag={tag} key={`${category}:${tag}`} />
-          )}
+      {antic ? (
+        <div className="shell">
+          <Sidebar antic={antic} key={antic.moment} />
+          <main className="content">
+            <Detail antic={antic} state={state} key={antic.slug} />
+          </main>
+        </div>
+      ) : (
+        <main className="browse">
+          <h1>Not found</h1>
+          <p className="lede small">
+            There is no component called “{slug}”. <Link to="/discover/all">See all components.</Link>
+          </p>
         </main>
-      </div>
+      )}
     </>
   )
 }

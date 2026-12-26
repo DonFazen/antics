@@ -8,7 +8,9 @@ export default function App() {
       <Routes>
         <Route path="/" element={<Landing />} />
         <Route path="/discover" element={<Discover />} />
-        <Route path="/discover/c/:category" element={<Discover />} />
+        <Route path="/discover/all" element={<Discover tab="all" />} />
+        <Route path="/discover/help" element={<Discover tab="help" />} />
+        <Route path="/discover/c/:moment" element={<Discover />} />
         <Route path="/discover/tag/:tag" element={<Discover />} />
         <Route path="/discover/:slug" element={<Discover />} />
         <Route path="*" element={<Landing />} />

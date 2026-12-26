@@ -1,7 +1,9 @@
 import { Component, Suspense, lazy, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
+import { PLACES } from './moments'
 import { ANTICS, GROUPS, IN_SEASON, NEW, search, type Antic } from './registry'
+import { TweakContext, type TweakState } from './tweak'
 
 export function Logo() {
   return (
@@ -17,7 +19,7 @@ export function Logo() {
 
 const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
 
-export function TopBar() {
+export function TopBar({ search = true }: { search?: boolean }) {
   const [open, setOpen] = useState(false)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -34,10 +36,14 @@ export function TopBar() {
     <header className="topbar">
       <Logo />
       <nav>
-        <button type="button" className="search-btn" onClick={() => setOpen(true)}>
-          <span>Search components</span>
-          <kbd>{isMac ? '⌘K' : 'Ctrl K'}</kbd>
-        </button>
+        {search && (
+          <button type="button" className="search-btn" onClick={() => setOpen(true)}>
+            <span>
+              Search<span className="wide"> components</span>
+            </span>
+            <kbd>{isMac ? '⌘K' : 'Ctrl K'}</kbd>
+          </button>
+        )}
         <NavLink to="/discover">Discover</NavLink>
         <a href="/#start">Get started</a>
       </nav>
@@ -61,7 +67,7 @@ const row = (a: Antic): Row => ({
   key: a.slug,
   to: `/discover/${a.slug}`,
   title: a.title,
-  sub: `in ${a.categoryTitle}`,
+  sub: `in ${a.momentTitle}`,
   tags: a.tags.slice(0, 2),
   badge: a.inSeason ? 'In season' : a.isNew ? 'New' : undefined,
 })
@@ -82,11 +88,11 @@ function Palette({ onClose }: { onClose: () => void }) {
       { title: 'New', rows: NEW.slice(0, 4).map(row) },
       {
         title: 'Moments',
-        rows: GROUPS.map(({ category, items }) => ({
-          key: category.id,
-          to: `/discover/c/${category.id}`,
-          title: category.title,
-          sub: `${items.length} components`,
+        rows: GROUPS.map((g) => ({
+          key: g.id,
+          to: `/discover/c/${g.id}`,
+          title: g.title,
+          sub: `${g.items.length} components`,
         })),
       },
     ].filter((s) => s.rows.length)
@@ -246,12 +252,14 @@ function LiveDemo({ antic, run = 0 }: { antic: Antic; run?: number }) {
   )
 }
 
-export function Preview({ antic }: { antic: Antic }) {
+export function Preview({ antic, tweaks }: { antic: Antic; tweaks: TweakState }) {
   const [run, setRun] = useState(0)
   return (
     <>
       <div className="preview">
-        <LiveDemo antic={antic} run={run} />
+        <TweakContext value={tweaks.ctx}>
+          <LiveDemo antic={antic} run={run} />
+        </TweakContext>
       </div>
       <div className="preview-foot">
         <p className="tryit">
@@ -296,13 +304,13 @@ export function Badges({ antic }: { antic: Antic }) {
  * A card whose preview is the real component. It only mounts while the card
  * is on screen, so a long page never runs more than a handful of demos.
  */
-export function AnticCard({ antic }: { antic: Antic }) {
+export function AnticCard({ antic, note, kept, onKeep }: { antic: Antic; note?: string; kept: boolean; onKeep: () => void }) {
   const ref = useRef<HTMLDivElement>(null)
   const [live, setLive] = useState(false)
   useEffect(() => {
     const el = ref.current
     if (!el) return
-    const io = new IntersectionObserver(([entry]) => setLive(entry.isIntersecting), { rootMargin: '120px 0px' })
+    const io = new IntersectionObserver((entries) => setLive(entries[entries.length - 1].isIntersecting), { rootMargin: '120px 0px' })
     io.observe(el)
     return () => io.disconnect()
   }, [])
@@ -311,18 +319,27 @@ export function AnticCard({ antic }: { antic: Antic }) {
       <div className="acard-preview" ref={ref}>
         {live && <LiveDemo antic={antic} />}
       </div>
-      <Link to={`/discover/${antic.slug}`} className="acard-body">
-        <div className="acard-top">
+      <div className="acard-foot">
+        <Link to={`/discover/${antic.slug}`}>
           <span className="card-title">{antic.title}</span>
-          <Badges antic={antic} />
-        </div>
-        <p>{antic.description}</p>
-        <div className="acard-meta">
-          <span>{antic.categoryTitle}</span>
-          <span>{antic.tags.slice(0, 3).map((t) => `#${t}`).join('  ')}</span>
-        </div>
-      </Link>
+          <span className="acard-note">{note ?? goes(antic)}</span>
+        </Link>
+        <Heart antic={antic} kept={kept} onKeep={onKeep} />
+      </div>
     </article>
+  )
+}
+
+/** Where a component goes, in words. Loaders stand on their own. */
+export const goes = (a: Antic) => (a.moment === 'wait' ? 'Shows while something loads' : PLACES.find((p) => p.id === a.places[0])!.goes)
+
+export function Heart({ antic, kept, onKeep }: { antic: Antic; kept: boolean; onKeep: () => void }) {
+  return (
+    <button type="button" className="heart" aria-pressed={kept} aria-label={`Like ${antic.title}`} title={kept ? 'Liked' : 'Like it to see more like this'} onClick={onKeep}>
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+        <path d="M12 20.5C5 15.5 3 12 3 8.8 3 6 5.2 4 7.7 4c1.8 0 3.4 1 4.3 2.6C12.9 5 14.5 4 16.3 4 18.8 4 21 6 21 8.8c0 3.2-2 6.7-9 11.7z" fill={kept ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+      </svg>
+    </button>
   )
 }
 
@@ -336,7 +353,7 @@ export function MiniCard({ antic }: { antic: Antic }) {
       </div>
       <p>{antic.description}</p>
       <div className="acard-meta">
-        <span>{antic.season?.label ?? antic.categoryTitle}</span>
+        <span>{antic.season?.label ?? antic.momentTitle}</span>
       </div>
     </Link>
   )

@@ -65,13 +65,13 @@ export function Landing() {
           <h2>A moment for everything</h2>
           <p className="sub">Organised by when you would use them, not by what they look like.</p>
           <div className="cats">
-            {GROUPS.map(({ category, items }) => (
-              <Link className="cat" key={category.id} to={`/discover/c/${category.id}`}>
+            {GROUPS.map(({ id, title, blurb, items }) => (
+              <Link className="cat" key={id} to={`/discover/c/${id}`}>
                 <div className="cat-top">
-                  <span className="cat-title">{category.title}</span>
+                  <span className="cat-title">{title}</span>
                   <span className="count">{items.length}</span>
                 </div>
-                <p>{category.blurb}</p>
+                <p>{blurb}</p>
                 <div className="cat-items">
                   {items
                     .slice(0, 4)

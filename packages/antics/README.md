@@ -17,7 +17,7 @@ Snow piles up on *your* prompt box. Confetti lands on *your* buttons.
 <a href="https://www.npmjs.com/package/antics"><img alt="npm version" src="https://img.shields.io/npm/v/antics?style=flat-square&labelColor=0b0d12&color=ffd166"></a> <a href="https://www.npmjs.com/package/antics"><img alt="npm downloads" src="https://img.shields.io/npm/dm/antics?style=flat-square&labelColor=0b0d12&color=ffd166"></a>
 -->
 
-[Quick start](#quick-start) · [Components](#components) · [Props](#props) · [Contributing](#contributing)
+**[Play with them all](https://antics-ui.vercel.app/discover)** · [Quick start](#quick-start) · [Components](#components) · [Props](#props) · [Contributing](#contributing)
 
 <br>
 

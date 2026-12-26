@@ -10,6 +10,8 @@ export interface IronFilingsFieldProps extends AnticProps {
   color?: string
   /** Distance between filings in px. Grows on large areas to stay under the cap. Default 22. */
   spacing?: number
+  /** Scale of the filings' length. Default 1. */
+  length?: number
   className?: string
   style?: CSSProperties
 }
@@ -30,6 +32,7 @@ export function IronFilingsField({
   poles = POLES,
   color = '#9fb0d0',
   spacing = 22,
+  length = 1,
   className,
   style,
   ...schedule
@@ -146,7 +149,7 @@ export function IronFilingsField({
         m[i] += dm * ease
       }
       if (covered) continue
-      const len = (2.5 + 5.5 * m[i]) * Math.min(1.6, step / 22)
+      const len = (2.5 + 5.5 * m[i]) * Math.min(1.6, step / 22) * length
       const ux = Math.cos(a[i]) * len
       const uy = Math.sin(a[i]) * len
       ctx.globalAlpha = 0.2 + 0.7 * m[i]

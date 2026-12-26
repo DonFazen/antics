@@ -23,6 +23,7 @@ export const meta: AnticMeta = {
     },
     { name: 'color', type: 'string', default: '"#9fb0d0"', description: 'Filing colour.' },
     { name: 'spacing', type: 'number', default: '22', description: 'Distance between filings in px. Grows on large areas to stay under 900 filings.' },
+    { name: 'length', type: 'number', default: '1', description: 'Scale of the filings\' length.' },
     ...COMMON_PROPS,
   ],
   usage: `<IronFilingsField poles="button">

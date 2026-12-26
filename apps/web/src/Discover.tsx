@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { Link, NavLink, useParams, useSearchParams } from 'react-router-dom'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { Link, NavLink, useLocation, useParams, useSearchParams } from 'react-router-dom'
 import { Customise } from './Customise'
 import { withProps } from './controls'
 import { MOMENTS, PLACES } from './moments'
@@ -8,9 +8,10 @@ import { pick, useTaste, type TasteState } from './taste'
 import { useTweaks } from './tweak'
 import { AnticCard, Badges, Code, Heart, MiniCard, Preview, Tags, TopBar } from './ui'
 
-const PAGE = 12
-/** The "Best of" tab stops here: past this it is just the whole list again. */
-const BEST_COUNT = 24
+/** Rows shown at first, and added each time the bottom comes near. */
+const ROWS = 5
+/** The "Best of" tab stops here: past this it is just the whole list again. With the help card that is 24, which fills its rows. */
+const BEST_COUNT = 23
 
 /* ---------- browse ---------- */
 
@@ -23,12 +24,33 @@ function when(a: Antic): string {
   return `${label}, ${d === 1 ? 'tomorrow' : d < 14 ? `in ${d} days` : d < 60 ? `in ${Math.round(d / 7)} weeks` : `in ${Math.round(d / 30)} months`}`
 }
 
+/** How far down each visited page was, so Back returns to the same spot. */
+const places = new Map<string, { rows: number; y: number }>()
+
 function Grid({ items, state, note, help }: { items: Antic[]; state: TasteState; note?: (a: Antic) => string | undefined; help?: boolean }) {
-  const [limit, setLimit] = useState(PAGE)
+  const { key } = useLocation()
+  const [rows, setRows] = useState(() => places.get(key)?.rows ?? ROWS)
+  const [cols, setCols] = useState(3)
+  const grid = useRef<HTMLDivElement>(null)
+  const end = useRef<HTMLDivElement>(null)
+
+  useLayoutEffect(() => {
+    const el = grid.current!
+    const count = () => setCols(getComputedStyle(el).gridTemplateColumns.split(' ').length)
+    count()
+    const ro = new ResizeObserver(count)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+
+  // whole rows only: the help card takes one place, and just the very last row may be short
+  const room = rows * cols
+  const withHelp = help && items.length > 6
+  const more = items.length + (withHelp ? 1 : 0) > room
   const cards = items
-    .slice(0, limit)
+    .slice(0, withHelp ? room - 1 : room)
     .map((a) => <AnticCard key={a.slug} antic={a} note={note?.(a)} kept={state.taste.kept.includes(a.slug)} onKeep={() => state.flip('kept', a.slug)} />)
-  if (help && cards.length > 6) {
+  if (withHelp) {
     cards.splice(
       6,
       0,
@@ -39,14 +61,22 @@ function Grid({ items, state, note, help }: { items: Antic[]; state: TasteState;
       </Link>,
     )
   }
+
+  useEffect(() => {
+    places.set(key, { y: 0, ...places.get(key), rows })
+    if (!more) return
+    // a new observer after each load reports again at once if the end is still near
+    const io = new IntersectionObserver((entries) => entries.some((e) => e.isIntersecting) && setRows((n) => n + ROWS), { rootMargin: '700px 0px' })
+    io.observe(end.current!)
+    return () => io.disconnect()
+  }, [rows, cols, more, key])
+
   return (
     <>
-      <div className="agrid">{cards}</div>
-      {items.length > limit && (
-        <button type="button" className="btn more" onClick={() => setLimit((n) => n + PAGE)}>
-          Show more
-        </button>
-      )}
+      <div className="agrid" ref={grid}>
+        {cards}
+      </div>
+      <div ref={end} aria-hidden="true" />
     </>
   )
 }
@@ -113,7 +143,7 @@ function Help({ state }: { state: TasteState }) {
       {close.length > 0 && (!answered || fits.length < 6) && (
         <>
           {(!answered || fits.length > 0) && <h2 className="ask-head">{answered ? 'Close to it' : 'Because of what you liked'}</h2>}
-          <Grid key={`close${key}`} items={close.map((r) => r.antic).slice(0, 24)} state={state} note={note} />
+          <Grid key={`close${key}`} items={close.map((r) => r.antic)} state={state} note={note} />
         </>
       )}
       {kept.length > 0 && (
@@ -145,6 +175,19 @@ function Browse({ tab, moment, tag, state }: { tab: Tab; moment?: string; tag?: 
   useEffect(() => {
     document.title = `${name} · antics`
   }, [name])
+
+  // come back to where you were; a new page starts at the top
+  const { key } = useLocation()
+  useEffect(() => {
+    const y = places.get(key)?.y ?? 0
+    const raf = requestAnimationFrame(() => window.scrollTo({ top: y, behavior: 'instant' }))
+    return () => cancelAnimationFrame(raf)
+  }, [])
+  useEffect(() => {
+    const save = () => places.set(key, { rows: ROWS, ...places.get(key), y: window.scrollY })
+    window.addEventListener('scroll', save, { passive: true })
+    return () => window.removeEventListener('scroll', save)
+  }, [key])
 
   // on a phone the tab row scrolls: bring the current one into sight
   const tabs = useRef<HTMLElement>(null)

@@ -946,14 +946,6 @@ a.tag:hover {
   white-space: nowrap;
   overflow: hidden;
 }
-.btn.more {
-  margin: 22px auto 0;
-  display: flex;
-  gap: 8px;
-  cursor: pointer;
-  font-family: inherit;
-  color: var(--fg);
-}
 .empty {
   color: var(--muted);
   padding: 30px 0;

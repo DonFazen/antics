@@ -19,6 +19,7 @@ export const meta: AnticMeta = {
     { name: 'color', type: 'string', default: '"#ffe9b0"', description: 'Star colour. Pick a dark one on light pages.' },
     { name: 'accent', type: 'string', default: '"#8fd3ff"', description: 'Colour of the drawn path.' },
     { name: 'hold', type: 'number', default: '5', description: 'Seconds a finished path shimmers before the sky resets.' },
+    { name: 'count', type: 'number', description: 'How many small stars, 3 to 60. By default it follows the width.' },
     { name: 'onLink', type: '(stars: number) => void', description: 'Called when the two bright stars are joined, with how many small stars the path passed through.' },
     ...COMMON_PROPS,
   ],

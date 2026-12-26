@@ -10,6 +10,8 @@ export interface StarRiverLinkProps extends AnticProps {
   accent?: string
   /** Seconds a finished path shimmers before the sky resets. Default 5. */
   hold?: number
+  /** How many small stars, 3 to 60. By default it follows the width. */
+  count?: number
   /** Called when the two bright stars are joined, with how many small stars the path passed through. */
   onLink?: (stars: number) => void
   className?: string
@@ -60,6 +62,7 @@ export function StarRiverLink({
   color = '#ffe9b0',
   accent = '#8fd3ff',
   hold = 5,
+  count,
   onLink,
   className,
   style,
@@ -91,7 +94,7 @@ export function StarRiverLink({
       { x: 26, y: TOP * 0.66, r: 8, ph: 0 },
       { x: w - 26, y: TOP * 0.3, r: 8, ph: 2 },
     ]
-    const n = clamp(Math.round(w / 30), 5, MAX_STARS - 2)
+    const n = count ? clamp(Math.round(count), 3, 60) : clamp(Math.round(w / 30), 5, MAX_STARS - 2)
     for (let i = 0; i < n; i++) {
       s.stars.push({ x: 60 + ((w - 120) * (i + rand(0.15, 0.85))) / n, y: rand(12, TOP - 12), r: rand(1.1, 2), ph: rand(0, TAU) })
     }

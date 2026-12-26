@@ -23,6 +23,7 @@ export const meta: AnticMeta = {
     },
     { name: 'colors', type: 'string[]', default: 'gold, coral, pink, sky', description: 'Spark colours, picked at random.' },
     { name: 'density', type: 'number', default: '12', description: 'Sparks shed per 100 px of pointer travel.' },
+    { name: 'size', type: 'number', default: '1', description: 'Scale of the sparks.' },
     { name: 'gravity', type: 'number', default: '900', description: 'Downward pull in px/s².' },
     ...COMMON_PROPS,
   ],

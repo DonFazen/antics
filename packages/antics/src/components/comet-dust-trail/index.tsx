@@ -10,6 +10,8 @@ export interface CometDustTrailProps extends AnticProps {
   colors?: string[]
   /** Sparks shed per 100 px of pointer travel. Default 12. */
   density?: number
+  /** Scale of the sparks. Default 1. */
+  size?: number
   /** Downward pull in px/s². Default 900. */
   gravity?: number
   className?: string
@@ -47,6 +49,7 @@ export function CometDustTrail({
   surfaces = SURFACES,
   colors = COLORS,
   density = 12,
+  size = 1,
   gravity = 900,
   className,
   style,
@@ -116,7 +119,7 @@ export function CometDustTrail({
           ctx.globalAlpha = 0.5 + 0.4 * ((f * 7) % 1)
           ctx.fillStyle = colors[k % colors.length]
           ctx.beginPath()
-          ctx.arc(l + f * span, edges[j * 4 + 2] - 1.5, 1 + ((f * 13) % 1), 0, TAU)
+          ctx.arc(l + f * span, edges[j * 4 + 2] - 1.5, (1 + ((f * 13) % 1)) * size, 0, TAU)
           ctx.fill()
         }
       }
@@ -145,7 +148,7 @@ export function CometDustTrail({
         p.y = y0 + (dy * k) / n + rand(-2, 2)
         p.vx = tx * rand(0.5, 1) + rand(-45, 45)
         p.vy = ty * rand(0.5, 1) + rand(-70, 10)
-        p.r = rand(0.8, 1.9)
+        p.r = rand(0.8, 1.9) * size
         p.life = rand(1.1, 1.8)
         p.state = 0
         p.c = (Math.random() * colors.length) | 0

@@ -12,6 +12,8 @@ export interface PageBarrelRollProps extends AnticProps {
   hotkey?: string
   /** `1` rolls clockwise, `-1` anticlockwise. Default 1. */
   direction?: 1 | -1
+  /** Length of a single roll, in ms. Default 1100. */
+  duration?: number
   /** Shrink while turning so the corners never leave the element's own box. Default true. */
   fit?: boolean
   className?: string
@@ -32,6 +34,7 @@ export function PageBarrelRoll({
   onOpenChange,
   hotkey = 'r',
   direction = 1,
+  duration = 1100,
   fit = true,
   className,
   style,
@@ -151,7 +154,7 @@ export function PageBarrelRoll({
         return
       }
       begin()
-      land(dir * 360)
+      land(dir * 360, Math.max(duration, 100) / 1000)
     }
     /** Stop at the nearest upright, quickly. */
     const level = () => {
@@ -206,7 +209,7 @@ export function PageBarrelRoll({
       api.current = null
       if (mode) finish()
     }
-  }, [enabled, reduced, hotkey, direction, fit])
+  }, [enabled, reduced, hotkey, direction, duration, fit])
 
   useEffect(() => {
     if (on) api.current?.kick()

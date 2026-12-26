@@ -19,6 +19,7 @@ export const meta: AnticMeta = {
     { name: 'onOpenChange', type: '(open: boolean) => void', description: 'A roll started (keys) or ended (landed upright, Escape).' },
     { name: 'hotkey', type: 'string', default: '"r"', description: 'Key to press twice quickly. Keep the second press held to keep rolling.' },
     { name: 'direction', type: '1 | -1', default: '1', description: '1 rolls clockwise, -1 anticlockwise.' },
+    { name: 'duration', type: 'number', default: '1100', description: 'Length of a single roll, in ms.' },
     { name: 'fit', type: 'boolean', default: 'true', description: 'Shrink while turning so the corners never leave the element\'s own box.' },
     ...COMMON_PROPS,
   ],

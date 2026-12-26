@@ -1,0 +1,32 @@
+import { COMMON_PROPS, type AnticMeta } from '../../types'
+
+export const meta: AnticMeta = {
+  slug: "high-five-hands-meet",
+  name: "HighFiveHandsMeet",
+  title: "Avatar High Five",
+  category: "wins",
+  goes: ["card", "page"],
+  catalogId: "M0721",
+  since: "0.4.0",
+  description: "Two avatars with their hands up. When praise is sent they wind up and smack palms in the middle with a burst of stars. Pull a hand back and let go, or swing it across yourself: the harder, the bigger.",
+  tags: ["praise", "high-five", "avatars", "hands", "celebration"],
+  tech: "canvas",
+  interaction: ["drag", "click", "keys"],
+  reducedMotion: "The hands stay up. Clapping still counts.",
+  maxObjects: 93,
+  props: [
+    { name: "giver", type: "ReactNode", description: "Avatar of the one who gives the praise, on the left." },
+    { name: "receiver", type: "ReactNode", description: "Avatar of the one who gets it, on the right." },
+    { name: "praise", type: "number", default: "0", description: "Goes up by one for every high five to play." },
+    { name: "size", type: "number", default: "78", description: "Height of a hand in px.", range: [50, 110, 2] },
+    { name: "leftHand", type: "string", default: "\"#f0b48a\"", description: "Skin colour of the left hand." },
+    { name: "rightHand", type: "string", default: "\"#a9683f\"", description: "Skin colour of the right hand." },
+    { name: "leftSleeve", type: "string", default: "\"#4f8cff\"", description: "Sleeve colour on the left." },
+    { name: "rightSleeve", type: "string", default: "\"#ff6b81\"", description: "Sleeve colour on the right." },
+    { name: "sparkColors", type: "string[]", default: "[\"#ffd166\",\"#ffffff\",\"#ff8fab\",\"#7ee0ff\"]", description: "Colours of the clap." },
+    { name: "onClap", type: "(force: number) => void", description: "Called when the hands meet, with the force from 0 to 1." },
+    ...COMMON_PROPS,
+  ],
+  usage: `<HighFiveHandsMeet praise={count} giver={<Avatar user={me} />} receiver={<Avatar user={them} />} />`,
+  tryIt: "Pull a hand back and let go.",
+}

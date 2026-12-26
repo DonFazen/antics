@@ -10,6 +10,8 @@ export interface KhomLoiReleaseProps extends AnticProps {
   glow?: string
   /** Seconds of holding to fill a lantern. Default 1.3. */
   fillTime?: number
+  /** Scale of the lanterns, up to 2. Default 1. */
+  size?: number
   /** Change this value to release a full lantern from code. */
   trigger?: unknown
   /** Called each time a lantern lifts off. */
@@ -45,6 +47,7 @@ export function KhomLoiRelease({
   color = '#e8662a',
   glow = '#ffc35a',
   fillTime = 1.3,
+  size = 1,
   trigger,
   onRelease,
   className,
@@ -94,8 +97,9 @@ export function KhomLoiRelease({
 
     const lantern = (x: number, y: number, f: number, alpha: number, tilt: number) => {
       const k = f * f * (3 - 2 * f)
-      const hw = 9 + 13 * k
-      const H = 13 + 33 * k
+      const z = clamp(size, 0.3, 2)
+      const hw = (9 + 13 * k) * z
+      const H = (13 + 33 * k) * z
       ctx.fillStyle = glow
       for (let i = 0; i < 3; i++) {
         // each ring of the glow fades before it would be cut off by the canvas edge

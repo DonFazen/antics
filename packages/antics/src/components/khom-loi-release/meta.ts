@@ -19,6 +19,7 @@ export const meta: AnticMeta = {
     { name: 'color', type: 'string', default: '"#e8662a"', description: 'Paper colour at the edges.' },
     { name: 'glow', type: 'string', default: '"#ffc35a"', description: 'Colour of the light inside.' },
     { name: 'fillTime', type: 'number', default: '1.3', description: 'Seconds of holding to fill a lantern.' },
+    { name: 'size', type: 'number', default: '1', description: 'Scale of the lanterns, up to 2.' },
     { name: 'trigger', type: 'unknown', description: 'Change this value to release a full lantern from code.' },
     { name: 'onRelease', type: '() => void', description: 'Called each time a lantern lifts off.' },
     ...COMMON_PROPS,

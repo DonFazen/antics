@@ -6,12 +6,12 @@
 
 **Components for the moments your app forgets.**
 
-112 tiny, playful React components for festivals, downtime, waiting, wins and easter eggs.<br>
+104 tiny, playful React components for festivals, downtime, waiting, wins and easter eggs.<br>
 Snow piles up on *your* prompt box. Confetti lands on *your* buttons.
 
 <a href="https://github.com/sumithprabhu/antics"><img alt="npm: coming soon" src="https://img.shields.io/badge/npm-coming%20soon-ffd166?style=flat-square&labelColor=0b0d12"></a> <a href="https://github.com/sumithprabhu/antics/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/sumithprabhu/antics?style=flat-square&labelColor=0b0d12&color=ffd166"></a> <a href="https://github.com/sumithprabhu/antics/commits/main"><img alt="Last commit" src="https://img.shields.io/github/last-commit/sumithprabhu/antics?style=flat-square&labelColor=0b0d12&color=ffd166"></a> <a href="https://github.com/sumithprabhu/antics/blob/main/LICENSE"><img alt="license MIT" src="https://img.shields.io/badge/license-MIT-7ee2a8?style=flat-square&labelColor=0b0d12"></a>
 <br>
-<a href="#components"><img alt="components 112" src="https://img.shields.io/badge/components-112-ffd166?style=flat-square&labelColor=0b0d12"></a> <a href="https://react.dev"><img alt="React 18+" src="https://img.shields.io/badge/React-18+-61dafb?style=flat-square&labelColor=0b0d12&logo=react"></a> <a href="https://www.typescriptlang.org"><img alt="TypeScript included" src="https://img.shields.io/badge/TypeScript-included-3178c6?style=flat-square&labelColor=0b0d12&logo=typescript"></a> <a href="https://github.com/sumithprabhu/antics"><img alt="dependencies 0" src="https://img.shields.io/badge/dependencies-0-7ee2a8?style=flat-square&labelColor=0b0d12"></a> <a href="https://github.com/sumithprabhu/antics/blob/main/CONTRIBUTING.md"><img alt="PRs welcome" src="https://img.shields.io/badge/PRs-welcome-7ee2a8?style=flat-square&labelColor=0b0d12"></a>
+<a href="#components"><img alt="components 104" src="https://img.shields.io/badge/components-104-ffd166?style=flat-square&labelColor=0b0d12"></a> <a href="https://react.dev"><img alt="React 18+" src="https://img.shields.io/badge/React-18+-61dafb?style=flat-square&labelColor=0b0d12&logo=react"></a> <a href="https://www.typescriptlang.org"><img alt="TypeScript included" src="https://img.shields.io/badge/TypeScript-included-3178c6?style=flat-square&labelColor=0b0d12&logo=typescript"></a> <a href="https://github.com/sumithprabhu/antics"><img alt="dependencies 0" src="https://img.shields.io/badge/dependencies-0-7ee2a8?style=flat-square&labelColor=0b0d12"></a> <a href="https://github.com/sumithprabhu/antics/blob/main/CONTRIBUTING.md"><img alt="PRs welcome" src="https://img.shields.io/badge/PRs-welcome-7ee2a8?style=flat-square&labelColor=0b0d12"></a>
 
 <!-- Once published to npm, replace the "npm: coming soon" badge with these live ones:
 <a href="https://www.npmjs.com/package/antics"><img alt="npm version" src="https://img.shields.io/npm/v/antics?style=flat-square&labelColor=0b0d12&color=ffd166"></a> <a href="https://www.npmjs.com/package/antics"><img alt="npm downloads" src="https://img.shields.io/npm/dm/antics?style=flat-square&labelColor=0b0d12&color=ffd166"></a>
@@ -77,7 +77,7 @@ Import one component at a time, as above, or from the root with `import { SnowPi
 
 ## Components
 
-112 components in 8 categories, organised by when you would use them. Open a category to see what is inside.
+104 components in 8 categories, organised by when you would use them. Open a category to see what is inside.
 
 <details open>
 <summary><b>Seasons & weather</b> (14): Snow, leaves, fog and fireflies that land on your UI.</summary>
@@ -102,7 +102,7 @@ Import one component at a time, as above, or from the root with `import { SnowPi
 </details>
 
 <details>
-<summary><b>Asian festivals</b> (14): Diwali, Holi, Lunar New Year, Sankranti and more.</summary>
+<summary><b>Asian festivals</b> (13): Diwali, Holi, Lunar New Year, Sankranti and more.</summary>
 
 | Component | Import | What it does |
 | --- | --- | --- |
@@ -111,7 +111,6 @@ Import one component at a time, as above, or from the root with `import { SnowPi
 | [Firecracker String](https://github.com/sumithprabhu/antics/tree/main/packages/antics/src/components/firecracker-string-pop) | `antics/firecracker-string-pop` | A string of red firecrackers hangs down the side of whatever you wrap. |
 | [Kash Grass Footer](https://github.com/sumithprabhu/antics/tree/main/packages/antics/src/components/kash-grass-footer) | `antics/kash-grass-footer` | Feathery white kash grass, the sign of Bengali autumn, grows along the top edge of a footer or card and sways in a light breeze. |
 | [Lotus Breath Bloom](https://github.com/sumithprabhu/antics/tree/main/packages/antics/src/components/lotus-breath-bloom) | `antics/lotus-breath-bloom` | A closed lotus bud rests on a lily pad at the bottom edge of a text area. |
-| [Mirror-work Border](https://github.com/sumithprabhu/antics/tree/main/packages/antics/src/components/mirrorwork-glint-border) | `antics/mirrorwork-glint-border` | An embroidered border of tiny abhla mirrors runs around whatever you wrap. |
 | [Oonjal Swing](https://github.com/sumithprabhu/antics/tree/main/packages/antics/src/components/oonjal-swing-badge) | `antics/oonjal-swing-badge` | A flower-decked plank swing, the oonjal of Onam, hangs on two garlanded ropes under a navbar or card with a badge seated on it. |
 | [Patang and Firki](https://github.com/sumithprabhu/antics/tree/main/packages/antics/src/components/patang-firki-tether) | `antics/patang-firki-tether` | A paper kite and its string spool sit docked on top of a button. |
 | [Petal Catch](https://github.com/sumithprabhu/antics/tree/main/packages/antics/src/components/sakura-petal-catch) | `antics/sakura-petal-catch` | Cherry petals drift down past whatever you wrap. |
@@ -124,14 +123,13 @@ Import one component at a time, as above, or from the root with `import { SnowPi
 </details>
 
 <details>
-<summary><b>Holidays</b> (14): Christmas, Halloween, New Year and the rest of the calendar.</summary>
+<summary><b>Holidays</b> (12): Christmas, Halloween, New Year and the rest of the calendar.</summary>
 
 | Component | Import | What it does |
 | --- | --- | --- |
 | [Advent Door Grid](https://github.com/sumithprabhu/antics/tree/main/packages/antics/src/components/advent-door-grid) | `antics/advent-door-grid` | A grid of numbered cardboard doors. |
 | [Clover Patch Hunt](https://github.com/sumithprabhu/antics/tree/main/packages/antics/src/components/clover-patch-hunt) | `antics/clover-patch-hunt` | A patch of shamrocks sprouts along the bottom edge of a card and parts as the cursor brushes through it. |
 | [Cork Pop Button](https://github.com/sumithprabhu/antics/tree/main/packages/antics/src/components/cork-pop-button) | `antics/cork-pop-button` | A wired cork sits in a foil neck on top of your button. |
-| [Crooked Frame Fix](https://github.com/sumithprabhu/antics/tree/main/packages/antics/src/components/crooked-frame-fix) | `antics/crooked-frame-fix` | A card or image hangs slightly askew from a single nail. |
 | [Daisy Petal Decider](https://github.com/sumithprabhu/antics/tree/main/packages/antics/src/components/daisy-petal-decider) | `antics/daisy-petal-decider` | A daisy grows around any round avatar or spinner. |
 | [Dreidel Spin Picker](https://github.com/sumithprabhu/antics/tree/main/packages/antics/src/components/dreidel-spin-picker) | `antics/dreidel-spin-picker` | A dreidel rests on the top edge of a card. |
 | [Googly Eyes Sticker](https://github.com/sumithprabhu/antics/tree/main/packages/antics/src/components/googly-eyes-sticker) | `antics/googly-eyes-sticker` | Pairs of googly eyes stick themselves onto whatever you wrap. |
@@ -141,39 +139,32 @@ Import one component at a time, as above, or from the root with `import { SnowPi
 | [Pride Flag Cloth](https://github.com/sumithprabhu/antics/tree/main/packages/antics/src/components/pride-flag-cloth) | `antics/pride-flag-cloth` | A small simulated cloth flag flies from a pole standing on your navbar and ripples in a light breeze. |
 | [Shy Ghost Peek](https://github.com/sumithprabhu/antics/tree/main/packages/antics/src/components/shy-ghost-peek) | `antics/shy-ghost-peek` | Small ghosts peek out from behind a card and duck when the cursor rushes at them. |
 | [String Lights Navbar](https://github.com/sumithprabhu/antics/tree/main/packages/antics/src/components/navbar-string-lights) | `antics/navbar-string-lights` | A drooping strand of coloured bulbs hangs from the bottom edge of your navbar on a small rope simulation and sways when the cursor brushes it. |
-| [Wishbone Snap Decider](https://github.com/sumithprabhu/antics/tree/main/packages/antics/src/components/wishbone-snap-decider) | `antics/wishbone-snap-decider` | A wishbone straddles a two-option choice. |
 
 </details>
 
 <details>
-<summary><b>Downtime & errors</b> (14): Offline, 404 and empty states people actually enjoy.</summary>
+<summary><b>Downtime & errors</b> (9): Offline, 404 and empty states people actually enjoy.</summary>
 
 | Component | Import | What it does |
 | --- | --- | --- |
-| [403 Safe Dial](https://github.com/sumithprabhu/antics/tree/main/packages/antics/src/components/403-safe-dial) | `antics/403-safe-dial` | A combination dial beside your forbidden message. |
 | [404 Digit Breakout](https://github.com/sumithprabhu/antics/tree/main/packages/antics/src/components/404-digit-breakout) | `antics/404-digit-breakout` | The digits 404 are built from bricks under your not-found message. |
 | [404 Fridge Magnets](https://github.com/sumithprabhu/antics/tree/main/packages/antics/src/components/404-fridge-magnets) | `antics/404-fridge-magnets` | The page-not-found message is spelled in fridge magnets, with a few spare letters. |
-| [Blinkenlights Simon](https://github.com/sumithprabhu/antics/tree/main/packages/antics/src/components/500-blinkenlights-simon) | `antics/500-blinkenlights-simon` | Your 500 page becomes a server-rack faceplate whose four status lights play a repeat-the-sequence memory game. |
 | [Curtain Tug](https://github.com/sumithprabhu/antics/tree/main/packages/antics/src/components/coming-soon-curtain-tug) | `antics/coming-soon-curtain-tug` | A stage curtain hangs over the tile of a feature that is not out yet. |
-| [Glass Case Mode](https://github.com/sumithprabhu/antics/tree/main/packages/antics/src/components/read-only-glass-case) | `antics/read-only-glass-case` | A read-only form or editor sits behind a pane of glass. |
 | [Hot Button Cooldown](https://github.com/sumithprabhu/antics/tree/main/packages/antics/src/components/rate-limit-hot-button) | `antics/rate-limit-hot-button` | A rate-limited button glows red-hot, shimmers with heat and shows the real time left. |
 | [Inbox Zero Zen Garden](https://github.com/sumithprabhu/antics/tree/main/packages/antics/src/components/inbox-zero-zen-garden) | `antics/inbox-zero-zen-garden` | An empty inbox becomes a patch of raked sand behind your empty-state message. |
 | [Morse Retry Key](https://github.com/sumithprabhu/antics/tree/main/packages/antics/src/components/offline-morse-key) | `antics/offline-morse-key` | The Retry button of your offline notice is a telegraph key. |
 | [Offline Paper Plane](https://github.com/sumithprabhu/antics/tree/main/packages/antics/src/components/offline-paper-plane) | `antics/offline-paper-plane` | While the app is offline, the unsent draft waits as a paper plane on top of your offline banner. |
 | [Pipe Connect Puzzle](https://github.com/sumithprabhu/antics/tree/main/packages/antics/src/components/maintenance-pipe-puzzle) | `antics/maintenance-pipe-puzzle` | A rotate-the-tile pipe puzzle for your downtime page: turn the pieces until water runs from the server to the browser. |
-| [Plate Spinner](https://github.com/sumithprabhu/antics/tree/main/packages/antics/src/components/503-plate-spinner) | `antics/503-plate-spinner` | Busy servers as plates wobbling on sticks above your "we are at capacity" message. |
-| [Sonar Ping](https://github.com/sumithprabhu/antics/tree/main/packages/antics/src/components/no-results-sonar-ping) | `antics/no-results-sonar-ping` | A search with no results becomes a sonar scope with the query at its centre. |
 | [Split-flap ETA](https://github.com/sumithprabhu/antics/tree/main/packages/antics/src/components/maintenance-flap-board) | `antics/maintenance-flap-board` | Your maintenance page shows its return time on a split-flap board. |
 
 </details>
 
 <details>
-<summary><b>Waiting</b> (14): Loaders you can fidget with while the real work happens.</summary>
+<summary><b>Waiting</b> (13): Loaders you can fidget with while the real work happens.</summary>
 
 | Component | Import | What it does |
 | --- | --- | --- |
 | [Agent Ant Trail](https://github.com/sumithprabhu/antics/tree/main/packages/antics/src/components/agent-ant-trail) | `antics/agent-ant-trail` | A long agent run drawn as an ant trail: every real tool call is one ant carrying a labelled crumb to the nest, which counts them. |
-| [Bubble Wrap Skeleton](https://github.com/sumithprabhu/antics/tree/main/packages/antics/src/components/skeleton-bubble-wrap) | `antics/skeleton-bubble-wrap` | Skeleton placeholder rows made of bubble wrap, with a slow sheen instead of a shimmer. |
 | [Chunk Marble Jar](https://github.com/sumithprabhu/antics/tree/main/packages/antics/src/components/upload-marble-jar) | `antics/upload-marble-jar` | An upload shown as a glass jar: every chunk that arrives drops in as a marble, and the jar is sized so the whole file fills it. |
 | [Flick Wheel Spinner](https://github.com/sumithprabhu/antics/tree/main/packages/antics/src/components/spinner-flick-wheel) | `antics/spinner-flick-wheel` | An ordinary ring spinner that can be grabbed and flicked like a fidget spinner. |
 | [Fuse Countdown](https://github.com/sumithprabhu/antics/tree/main/packages/antics/src/components/countdown-fuse-spark) | `antics/countdown-fuse-spark` | A countdown drawn as a coiled fuse that burns down in exact proportion to the real time left, with the remaining time as text underneath. |
@@ -212,7 +203,7 @@ Import one component at a time, as above, or from the root with `import { SnowPi
 </details>
 
 <details>
-<summary><b>Cursor & element toys</b> (14): Buttons, cursors and text with a bit of physics.</summary>
+<summary><b>Cursor & element toys</b> (15): Buttons, cursors and text with a bit of physics.</summary>
 
 | Component | Import | What it does |
 | --- | --- | --- |
@@ -224,6 +215,7 @@ Import one component at a time, as above, or from the root with `import { SnowPi
 | [Googly Eyes Avatar](https://github.com/sumithprabhu/antics/tree/main/packages/antics/src/components/googly-eyes-avatar) | `antics/googly-eyes-avatar` | Sticks a pair of googly eyes on any avatar or image. |
 | [Iron Filings Field](https://github.com/sumithprabhu/antics/tree/main/packages/antics/src/components/iron-filings-field) | `antics/iron-filings-field` | The background of the wrapped area is strewn with iron filings that turn to lie along the magnetic field between the cursor and the real buttons, which act as fixed magnets. |
 | [Jelly Press Button](https://github.com/sumithprabhu/antics/tree/main/packages/antics/src/components/jelly-press-button) | `antics/jelly-press-button` | Wrap any real button and it squashes under the press, then wobbles like set jelly on release, leaning away from the spot you pressed. |
+| [Lanyard ID Badge](https://github.com/sumithprabhu/antics/tree/main/packages/antics/src/components/lanyard-id-badge) | `antics/lanyard-id-badge` | An ID badge hanging from a printed lanyard. |
 | [Peel-Away Sticker](https://github.com/sumithprabhu/antics/tree/main/packages/antics/src/components/peel-sticker-card) | `antics/peel-sticker-card` | Turns an image or card into a sticker with one corner slightly lifted. |
 | [Plucked Rope Text](https://github.com/sumithprabhu/antics/tree/main/packages/antics/src/components/plucked-rope-text) | `antics/plucked-rope-text` | A line of text strung on an invisible rope. |
 | [Pointer Chaser Critter](https://github.com/sumithprabhu/antics/tree/main/packages/antics/src/components/pointer-chaser-critter) | `antics/pointer-chaser-critter` | A small winged puffball naps in the corner of the wrapped area. |

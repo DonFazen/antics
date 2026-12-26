@@ -70,7 +70,6 @@ const RANGE: Record<string, Record<string, [number, number, number?]>> = {
   'khom-loi-release': { fillTime: [0.4, 4, 0.1], size: [0.6, 1.8, 0.1] },
   'lanyard-id-badge': { length: [40, 170], width: [130, 220], shine: [0, 1, 0.05] },
   'leaf-pile-dive': { count: [20, 200, 5], depth: [16, 80], drift: [0, 20] },
-  'logo-tap-gravity': { clicks: [2, 8], gravity: [300, 4000, 100], bounce: [0, 0.9, 0.05], maxObjects: [5, 40] },
   'aurora-ribbon-header': { headroom: [50, 140], intensity: [0.1, 1, 0.05] },
   'lotus-breath-bloom': { at: [0.1, 0.9, 0.01], inhale: [1, 8, 0.5], exhale: [1, 10, 0.5], glow: [0, 1, 0.05] },
   'maintenance-flap-board': { cells: [6, 14], size: [16, 40] },

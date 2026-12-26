@@ -19,6 +19,7 @@ export const meta: AnticMeta = {
     { name: 'start', type: '[number, number]', default: '[0.3, 0.2]', description: 'Where the cloud starts, as fractions of the area.' },
     { name: 'color', type: 'string', default: '"#8691a8"', description: 'Cloud colour.' },
     { name: 'rain', type: 'string', default: '"#8ec5ff"', description: 'Rain colour. Go deeper on light pages.' },
+    { name: 'size', type: 'number', default: '1', description: 'Scale of the cloud, 0.5 to 2.' },
     {
       name: 'onWater',
       type: '(target: Element) => void',

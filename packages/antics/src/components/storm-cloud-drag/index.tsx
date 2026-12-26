@@ -12,6 +12,8 @@ export interface StormCloudDragProps extends AnticProps {
   color?: string
   /** Rain colour. Default a pale blue; go deeper on light pages. */
   rain?: string
+  /** Scale of the cloud, 0.5 to 2. Default 1. */
+  size?: number
   /** Called a few times a second for each matching element that is being rained on. */
   onWater?: (target: Element) => void
   className?: string
@@ -60,12 +62,16 @@ export function StormCloudDrag({
   start = [0.3, 0.2],
   color = '#8691a8',
   rain = '#8ec5ff',
+  size = 1,
   onWater,
   className,
   style,
   ...schedule
 }: StormCloudDragProps) {
   const enabled = useEnabled(schedule)
+  const z = clamp(size, 0.5, 2)
+  const hx = HX * z
+  const hy = HY * z
   const hostRef = useRef<HTMLDivElement | null>(null)
   const s = useRef({
     init: false,
@@ -98,7 +104,7 @@ export function StormCloudDrag({
 
   const draw = ({ ctx, canvas, w, h, dt, pointer, reduced }: Frame) => {
     const host = hostRef.current
-    if (!host || w < HX * 2 + 8 || h < 90) return false
+    if (!host || w < hx * 2 + 8 || h < 90) return false
     const { drops, pool, splash, targets } = s
     if (!s.init) {
       s.init = true
@@ -110,7 +116,7 @@ export function StormCloudDrag({
     /* grab, drag, release; a press that does not travel is a squeeze */
     const px = pointer.x
     const py = pointer.y
-    const over = Math.abs(px - s.x) < HX && Math.abs(py - s.y) < HY
+    const over = Math.abs(px - s.x) < hx && Math.abs(py - s.y) < hy
     if (pointer.down && !s.wasDown && over) {
       s.drag = true
       s.ox = px - s.x
@@ -142,8 +148,8 @@ export function StormCloudDrag({
       s.over = over || s.drag
       host.style.cursor = s.over ? 'grab' : ''
     }
-    s.tx = clamp(s.tx, HX + 2, w - HX - 2)
-    s.ty = clamp(s.ty, HY + 2, h - 56)
+    s.tx = clamp(s.tx, hx + 2, w - hx - 2)
+    s.ty = clamp(s.ty, hy + 2, h - 56)
 
     ctx.clearRect(0, 0, w, h)
     ctx.lineCap = 'round'
@@ -198,8 +204,8 @@ export function StormCloudDrag({
         s.spawn--
         if (drops.length >= MAX_DROPS) continue
         const d = pool.pop() ?? { x: 0, y: 0, vx: 0, vy: 0, g: 0, gi: 0 }
-        d.x = s.x + rand(-26, 28)
-        d.y = s.y + rand(10, 16)
+        d.x = s.x + rand(-26, 28) * z
+        d.y = s.y + rand(10, 16) * z
         d.vx = s.vx * 0.2
         d.vy = rand(460, 640)
         d.g = h
@@ -207,7 +213,7 @@ export function StormCloudDrag({
         for (let i = 0; i < targets.length; i++) {
           const t = targets[i]
           // on its top edge, or down its face when the cloud has been pulled right over it
-          const g = t.t > s.y + HY ? t.t : t.b > d.y + 10 ? t.b - 1 : h
+          const g = t.t > s.y + hy ? t.t : t.b > d.y + 10 ? t.b - 1 : h
           const x = d.x + (d.vx / d.vy) * (g - d.y)
           if (x > t.l && x < t.r && g < d.g) {
             d.g = g
@@ -295,7 +301,7 @@ export function StormCloudDrag({
     const wob = s.q < 1 ? Math.exp(-s.q * 5) * Math.cos(s.q * 20) : 0
     ctx.save()
     ctx.translate(s.x, s.y)
-    ctx.scale(1 + wob * 0.16, 1 - wob * 0.2)
+    ctx.scale(z * (1 + wob * 0.16), z * (1 - wob * 0.2))
     ctx.fillStyle = flash ? '#eef3ff' : color
     ctx.beginPath()
     blob(ctx, -21, 9, 9)
@@ -336,7 +342,7 @@ export function StormCloudDrag({
       if (!c || !p || !s.init) return
       if (el instanceof Element && el.closest('a,button,input,select,textarea,label,[tabindex]')) return
       const r = c.getBoundingClientRect()
-      if (Math.abs(p.clientX - r.left - s.x) < HX && Math.abs(p.clientY - r.top - s.y) < HY) e.preventDefault()
+      if (Math.abs(p.clientX - r.left - s.x) < hx && Math.abs(p.clientY - r.top - s.y) < hy) e.preventDefault()
     }
     const press = () => {
       s.hauled = false
@@ -361,7 +367,7 @@ export function StormCloudDrag({
       host.style.cursor = ''
       s.over = false
     }
-  }, [enabled])
+  }, [enabled, z])
 
   return (
     <AnticHost canvasRef={ref} hostRef={hostRef} className={className} style={style}>

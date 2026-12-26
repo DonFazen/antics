@@ -17,6 +17,7 @@ export const meta: AnticMeta = {
     { name: 'children', type: 'string', description: 'The line of text (up to 120 letters move). Kept on one line.' },
     { name: 'lean', type: 'number', default: '62', description: 'How far a fallen letter leans on its neighbour, in degrees.' },
     { name: 'hold', type: 'number', default: '1400', description: 'How long letters stay down before standing up again, in ms.' },
+    { name: 'speed', type: 'number', default: '1', description: 'How fast the letters fall and stand up.' },
     { name: 'intro', type: 'boolean', default: 'false', description: 'Knock the first letter over once when it appears.' },
     ...COMMON_PROPS,
   ],

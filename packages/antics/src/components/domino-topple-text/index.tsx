@@ -8,6 +8,8 @@ export interface DominoToppleTextProps extends AnticProps {
   lean?: number
   /** How long the letters stay down before they stand up again, in ms. Default 1400. */
   hold?: number
+  /** How fast the letters fall and stand up. Default 1. */
+  speed?: number
   /** Knock the first letter over once when it appears. Default false. */
   intro?: boolean
   className?: string
@@ -40,6 +42,7 @@ export function DominoToppleText({
   children,
   lean = 62,
   hold = 1400,
+  speed = 1,
   intro = false,
   className,
   style,
@@ -98,7 +101,7 @@ export function DominoToppleText({
 
     const tick = (now: number) => {
       raf = 0
-      const dt = clamp((now - last) / 1000, 0, 1 / 30)
+      const dt = clamp((now - last) / 1000, 0, 1 / 30) * clamp(speed, 0.1, 3)
       last = now
       let busy = false
       for (let i = 0; i < n; i++) {
@@ -196,7 +199,7 @@ export function DominoToppleText({
       el.removeEventListener('pointerdown', onDown)
       for (let i = 0; i < n; i++) letters[i].style.transform = letters[i].style.transformOrigin = ''
     }
-  }, [enabled, reduced, children, lean, hold, intro])
+  }, [enabled, reduced, children, lean, hold, speed, intro])
 
   return (
     <span

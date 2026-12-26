@@ -36,7 +36,7 @@ meta.ts     export const meta: AnticMeta  (see src/types.ts)
 demo.tsx    export default function Demo()  — the live preview on the site
 ```
 
-`<slug>` is kebab-case and is also the import path: `import { SnowPile } from 'antics/snow-pile'`.
+`<slug>` is kebab-case and is also the import path: `import { SnowPile } from 'antics-ui/snow-pile'`.
 The component name is the slug in PascalCase (start with a letter: `404-fridge-magnets` → `FridgeMagnets404`).
 
 Read `components/snow-pile/` first. It is the reference implementation.
@@ -125,6 +125,6 @@ not edit `src/core` in the same change as a new component.
 
 ```
 npm run gen                    # regenerate src/index.ts
-npm run typecheck -w antics    # types
+npm run typecheck -w antics-ui    # types
 npm run dev                    # see it on the site
 ```

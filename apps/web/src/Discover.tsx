@@ -299,7 +299,7 @@ function Detail({ antic, state }: { antic: Antic; state: TasteState }) {
   const prev = siblings[i - 1]
   const next = siblings[i + 1]
   const more = related(antic)
-  const usage = `import { ${antic.name} } from 'antics/${antic.slug}'\n\n${withProps(antic.usage, antic.name, tweaks.values)}`
+  const usage = `import { ${antic.name} } from 'antics-ui/${antic.slug}'\n\n${withProps(antic.usage, antic.name, tweaks.values)}`
 
   useEffect(() => {
     document.title = `${antic.title} · antics`
@@ -330,7 +330,7 @@ function Detail({ antic, state }: { antic: Antic; state: TasteState }) {
       <Customise antic={antic} tweaks={tweaks} />
 
       <h2>Install</h2>
-      <Code code="npm install antics" plain />
+      <Code code="npm install antics-ui" plain />
 
       <h2>Use</h2>
       <Code code={usage} />

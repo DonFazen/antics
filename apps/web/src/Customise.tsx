@@ -126,7 +126,7 @@ export function Customise({ antic, tweaks }: { antic: Antic; tweaks: TweakState 
               Undo changes
             </button>
           )}
-          <CopyButton label="Copy code" text={`import { ${antic.name} } from 'antics/${antic.slug}'\n\n${withProps(antic.usage, antic.name, values)}`} />
+          <CopyButton label="Copy code" text={`import { ${antic.name} } from 'antics-ui/${antic.slug}'\n\n${withProps(antic.usage, antic.name, values)}`} />
         </span>
       </div>
       <div className="tw-grid">

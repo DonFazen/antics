@@ -1,10 +1,10 @@
 import { Link } from 'react-router-dom'
-import { SnowPile } from 'antics/snow-pile'
+import { SnowPile } from 'antics-ui/snow-pile'
 import { DemoPrompt } from '../../../packages/antics/src/demo-kit'
 import { ANTICS, GROUPS, IN_SEASON } from './registry'
 import { Code, CopyButton, MiniCard, TopBar } from './ui'
 
-const WRAP = `import { SnowPile } from 'antics/snow-pile'
+const WRAP = `import { SnowPile } from 'antics-ui/snow-pile'
 
 export function Composer() {
   return (
@@ -34,8 +34,8 @@ export function Landing() {
               Browse {ANTICS.length} components
             </Link>
             <span className="install">
-              <code>npm install antics</code>
-              <CopyButton text="npm install antics" />
+              <code>npm install antics-ui</code>
+              <CopyButton text="npm install antics-ui" />
             </span>
           </div>
 
@@ -93,7 +93,7 @@ export function Landing() {
             </p>
             <ol className="steps">
               <li>
-                <code>npm install antics</code>
+                <code>npm install antics-ui</code>
               </li>
               <li>Wrap the element you want it to play on.</li>
               <li>

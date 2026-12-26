@@ -8,8 +8,8 @@
   ],
   "scripts": {
     "dev": "npm run gen && npm run dev -w web",
-    "build": "npm run build -w antics && npm run build -w web",
-    "gen": "npm run gen -w antics",
-    "typecheck": "npm run typecheck -w antics && npm run typecheck -w web"
+    "build": "npm run build -w antics-ui && npm run build -w web",
+    "gen": "npm run gen -w antics-ui",
+    "typecheck": "npm run typecheck -w antics-ui && npm run typecheck -w web"
   }
 }

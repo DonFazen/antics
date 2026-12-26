@@ -23,7 +23,7 @@ export interface PropDoc {
 export type Place = 'button' | 'bar' | 'input' | 'card' | 'text' | 'page'
 
 export interface AnticMeta {
-  /** kebab-case, same as the folder name and the import path `antics/<slug>`. */
+  /** kebab-case, same as the folder name and the import path `antics-ui/<slug>`. */
   slug: string
   /** Exported React component name. */
   name: string

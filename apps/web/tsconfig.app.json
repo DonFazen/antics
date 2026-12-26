@@ -22,9 +22,9 @@
     "noFallthroughCasesInSwitch": true,
 
     "paths": {
-      "antics": ["../../packages/antics/src/index.ts"],
-      "antics/core": ["../../packages/antics/src/core/index.ts"],
-      "antics/*": ["../../packages/antics/src/components/*/index.tsx"]
+      "antics-ui": ["../../packages/antics/src/index.ts"],
+      "antics-ui/core": ["../../packages/antics/src/core/index.ts"],
+      "antics-ui/*": ["../../packages/antics/src/components/*/index.tsx"]
     }
   },
   "include": ["src", "../../packages/antics/src"]

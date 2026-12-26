@@ -27,9 +27,9 @@ export default defineConfig({
   plugins: [tweakableDemos, react()],
   resolve: {
     alias: [
-      { find: /^antics$/, replacement: `${lib}/index.ts` },
-      { find: /^antics\/core$/, replacement: `${lib}/core/index.ts` },
-      { find: /^antics\/(.+)$/, replacement: `${lib}/components/$1/index.tsx` },
+      { find: /^antics-ui$/, replacement: `${lib}/index.ts` },
+      { find: /^antics-ui\/core$/, replacement: `${lib}/core/index.ts` },
+      { find: /^antics-ui\/(.+)$/, replacement: `${lib}/components/$1/index.tsx` },
     ],
   },
   server: { fs: { allow: ['../..'] } },

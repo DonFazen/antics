@@ -1,4 +1,4 @@
-import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { AnticHost, clamp, useAnticCanvas, useEnabled, type AnticProps, type Frame } from '../../core'
 
 export interface PeelStickerCardProps extends AnticProps {
@@ -6,6 +6,12 @@ export interface PeelStickerCardProps extends AnticProps {
   children: ReactNode
   /** What is stuck underneath, shown as the sticker peels. Treat it as a bonus, not as required content. */
   under?: ReactNode
+  /** Pull far enough and the whole sticker comes off. `false` always presses it back down. Default `true`. */
+  removable?: boolean
+  /** Seconds until a removed sticker is stuck back on. 0 leaves it off. Default 0. */
+  restick?: number
+  /** Called once the sticker has come right off. */
+  onPeel?: () => void
   /** Colour of the paper back. */
   back?: string
   /** Corner radius of the sticker, in px. Default 12. */
@@ -18,21 +24,26 @@ export interface PeelStickerCardProps extends AnticProps {
   style?: CSSProperties
 }
 
-const BLEED = 48
-const OVER = 36 // furthest the folded flap may stick out past the sticker
+const BLEED = 90
+const OVER = 60 // furthest the folded flap may stick out past the sticker
 const ARC = 5 // points per rounded corner
 const N = ARC * 4
 const CORNERS = ['tl', 'tr', 'br', 'bl']
 const GRAB = 44
+const RIP = 0.62 // pull this share of the way across and the rest comes off by itself
 
 /**
  * A sticker you can peel. One corner sits slightly lifted; drag any corner
  * and the sticker folds back along a true crease, showing its paper back, a
- * curl shadow and whatever is underneath. Let go and it presses back down.
+ * curl shadow and whatever is underneath. Let go early and it presses back
+ * down; pull it most of the way across and the whole sticker comes off.
  */
 export function PeelStickerCard({
   children,
   under,
+  removable = true,
+  restick = 0,
+  onPeel,
   back = '#eceef2',
   radius = 12,
   corner = 'br',
@@ -44,6 +55,7 @@ export function PeelStickerCard({
   const enabled = useEnabled(schedule)
   const host = useRef<HTMLDivElement | null>(null)
   const front = useRef<HTMLDivElement | null>(null)
+  const [off, setOff] = useState(false)
   const home = Math.max(0, CORNERS.indexOf(corner))
   // (u, v) is how far the lifted corner has travelled into the sticker, along x and y.
   const s = useRef({
@@ -53,6 +65,7 @@ export function PeelStickerCard({
     du: 0,
     dv: 0,
     held: false,
+    rip: 0, // seconds since it tore free, 0 while it is still stuck
     poly: new Float32Array(N * 2),
     keep: new Float32Array(N * 4 + 8),
     cut: new Float32Array(N * 4 + 8),
@@ -64,7 +77,7 @@ export function PeelStickerCard({
     if (!f) return false
     const fw = f.offsetWidth
     const fh = f.offsetHeight
-    if (fw < 16 || fh < 16) return false
+    if (off || fw < 16 || fh < 16) return false
     const x0 = BLEED + f.offsetLeft
     const y0 = BLEED + f.offsetTop
     if (s.c < 0) s.c = home
@@ -89,9 +102,29 @@ export function PeelStickerCard({
     let tu = 0
     let tv = 0
     let moving = false
-    if (s.held) {
-      tu = clamp((pointer.x - cx) * sx, 0, fw)
-      tv = clamp((pointer.y - cy) * sy, 0, fh)
+    if (s.rip) {
+      // torn free: the crease runs on across the rest while the sticker fades away
+      s.rip += dt
+      const m = Math.hypot(s.u, s.v) || 1
+      const step = Math.min(dt * (900 + s.rip * 5000), 90) / m
+      s.u += s.u * step
+      s.v += s.v * step
+      if (reduced || s.rip > 0.42) {
+        s.rip = s.u = s.v = s.du = s.dv = 0
+        f.style.clipPath = ''
+        setOff(true)
+        onPeel?.()
+        return false
+      }
+    } else if (s.held) {
+      const ru = Math.max(0, (pointer.x - cx) * sx)
+      const rv = Math.max(0, (pointer.y - cy) * sy)
+      if (removable && ru * ru + rv * rv > RIP * (ru * fw + rv * fh) && ru + rv > GRAB) {
+        s.rip = 1e-3
+        wake()
+      }
+      tu = Math.min(ru, fw)
+      tv = Math.min(rv, fh)
       // on a long pull the far end of the flap swings out past the sticker: hold the corner back a little to keep it near
       for (let i = 0; i < 24; i++) {
         const m = tu * tu + tv * tv || 1
@@ -108,7 +141,8 @@ export function PeelStickerCard({
       moving = true
     }
 
-    if (reduced) {
+    if (s.rip) moving = true
+    else if (reduced) {
       s.u = tu
       s.v = tv
     } else {
@@ -193,10 +227,14 @@ export function PeelStickerCard({
     }
     let path = ''
     for (let i = 0; i < nk; i += 2) path += `${i ? ',' : ''}${(K[i] - x0).toFixed(1)}px ${(K[i + 1] - y0).toFixed(1)}px`
-    f.style.clipPath = `polygon(${path})`
+    f.style.clipPath = nk > 5 ? `polygon(${path})` : 'inset(50%)'
 
     // the folded-over flap: paper back, a shadow underneath and shading across the curl
     ctx.save()
+    if (s.rip) {
+      ctx.globalAlpha = clamp(1.2 - s.rip * 4.5, 0, 1)
+      ctx.translate(0, s.rip * s.rip * 160)
+    }
     ctx.beginPath()
     for (let i = 0; i < nq; i += 2) ctx.lineTo(Q[i], Q[i + 1])
     ctx.closePath()
@@ -221,9 +259,18 @@ export function PeelStickerCard({
   const { ref, wake } = useAnticCanvas(draw, enabled)
 
   useEffect(() => {
+    if (!off || !restick) return
+    const id = setTimeout(() => {
+      setOff(false)
+      front.current?.animate([{ opacity: 0, transform: 'scale(1.08)' }, {}], { duration: 260, easing: 'ease-out' })
+    }, restick * 1000)
+    return () => clearTimeout(id)
+  }, [off, restick])
+
+  useEffect(() => {
     const el = host.current
     const f = front.current
-    if (!el || !f || !enabled) return
+    if (!el || !f || !enabled || off) return wake()
     let downX = 0
     let downY = 0
     let moved = false
@@ -247,7 +294,7 @@ export function PeelStickerCard({
       e.stopPropagation()
     }
     const onDown = (e: PointerEvent) => {
-      if (e.button) return
+      if (e.button || s.rip) return
       const k = zone(e.clientX, e.clientY)
       if (k < 0) return
       if (k !== s.c) {
@@ -299,7 +346,7 @@ export function PeelStickerCard({
       el.style.userSelect = select
       f.style.clipPath = ''
     }
-  }, [enabled])
+  }, [enabled, off])
 
   return (
     <AnticHost
@@ -310,7 +357,7 @@ export function PeelStickerCard({
       style={{ display: 'inline-block', verticalAlign: 'top', ...style }}
     >
       {under != null && <div style={{ position: 'absolute', inset: 0, borderRadius: radius, overflow: 'hidden' }}>{under}</div>}
-      <div ref={front} style={{ position: 'relative' }}>
+      <div ref={front} style={{ position: 'relative', visibility: off && enabled ? 'hidden' : undefined }}>
         {children}
       </div>
     </AnticHost>

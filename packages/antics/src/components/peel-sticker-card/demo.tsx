@@ -1,4 +1,5 @@
-import { DemoStage } from '../../demo-kit'
+import { useState } from 'react'
+import { DemoButton, DemoStage } from '../../demo-kit'
 import { PeelStickerCard } from './index'
 
 function Under() {
@@ -9,10 +10,8 @@ function Under() {
         boxSizing: 'border-box',
         display: 'flex',
         flexDirection: 'column',
-        // towards the lifted corner's side, so one pull across uncovers it
-        alignItems: 'flex-end',
+        alignItems: 'center',
         justifyContent: 'center',
-        paddingRight: 12,
         gap: 4,
         background: 'repeating-linear-gradient(45deg, #1b2030 0 10px, #161a27 10px 20px)',
         border: '1px dashed #3a4258',
@@ -28,9 +27,11 @@ function Under() {
 }
 
 export default function Demo() {
+  const [n, setN] = useState(0)
+  const [off, setOff] = useState(false)
   return (
     <DemoStage style={{ gap: 18 }}>
-      <PeelStickerCard radius={16} under={<Under />}>
+      <PeelStickerCard key={n} radius={16} under={<Under />} onPeel={() => setOff(true)}>
         <div
           style={{
             width: 290,
@@ -50,7 +51,9 @@ export default function Demo() {
           <div style={{ fontSize: 13, opacity: 0.8 }}>There is something stuck under here.</div>
         </div>
       </PeelStickerCard>
-      <div style={{ color: 'var(--muted)', fontSize: 13 }}>Drag a corner across the sticker, then let go.</div>
+      <div style={{ height: 38, display: 'grid', placeItems: 'center', color: 'var(--muted)', fontSize: 13 }}>
+        {off ? <DemoButton onClick={() => (setN(n + 1), setOff(false))}>New sticker</DemoButton> : 'Drag a corner right across to peel it off.'}
+      </div>
     </DemoStage>
   )
 }

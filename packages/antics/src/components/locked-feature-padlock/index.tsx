@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import { AnticHost, TAU, clamp, lerp, useAnticCanvas, useEnabled, type AnticProps, type Frame } from '../../core'
+import { AnticHost, TAU, clamp, lerp, useAnticCanvas, useEnabled, type AnticProps, type Frame, inert } from '../../core'
 
 export interface LockedFeaturePadlockProps extends AnticProps {
   /** The feature that is not available yet. It cannot be used until `unlocked`. */
@@ -226,7 +226,7 @@ export function LockedFeaturePadlock({
   let far = false
   return (
     <AnticHost canvasRef={ref} bleed={shut ? [TOP, B, DROP, B] : 0} className={className} style={style}>
-      <div inert={shut} style={{ transition: 'filter .4s', filter: shut ? 'grayscale(.7) brightness(.75)' : undefined }}>
+      <div ref={inert(shut)} style={{ transition: 'filter .4s', filter: shut ? 'grayscale(.7) brightness(.75)' : undefined }}>
         {children}
       </div>
       {shut && !unlocked && (

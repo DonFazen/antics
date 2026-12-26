@@ -1,6 +1,8 @@
 import { useEffect, useRef, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
 import { AnticHost, clamp, useAnticCanvas, useEnabled, type AnticProps, type Frame } from '../../core'
 
+const hide = (el: HTMLElement | null) => void (el && (el.inert = true)) // once, when the back first appears; turning it over changes it from then on
+
 export interface LanyardIdBadgeProps extends AnticProps {
   /** Your own front. Replaces the built-in layout made from the props below. */
   children?: ReactNode
@@ -258,10 +260,10 @@ export function LanyardIdBadge({
   /** Only the side facing you can be read, focused or clicked. */
   const turned = () => {
     const odd = !!(s.side % 2)
-    const f = card.current?.children
+    const f = card.current?.children as HTMLCollectionOf<HTMLElement> | undefined
     if (!f) return
-    f[0].toggleAttribute('inert', odd)
-    f[1].toggleAttribute('inert', !odd)
+    f[0].inert = odd
+    f[1].inert = !odd
     onFlip?.(odd ? 'back' : 'front')
   }
   const flip = () => {
@@ -329,8 +331,9 @@ export function LanyardIdBadge({
       s.held = false
       s.w = s.side = s.yaw = 0
       el.style.transform = el.style.cursor = ''
-      el.children[0].removeAttribute('inert')
-      el.children[1].setAttribute('inert', '')
+      const f = el.children as HTMLCollectionOf<HTMLElement>
+      f[0].inert = false
+      f[1].inert = true
     }
   }, [enabled])
 
@@ -411,7 +414,7 @@ export function LanyardIdBadge({
           {slot}
           {foil}
         </div>
-        <div inert style={{ ...base, position: 'absolute', inset: 0, transform: 'rotateY(180deg)', boxShadow: 'inset 0 0 0 1px #ffffff2e' }}>
+        <div ref={hide} style={{ ...base, position: 'absolute', inset: 0, transform: 'rotateY(180deg)', boxShadow: 'inset 0 0 0 1px #ffffff2e' }}>
           {back ?? (
             <div style={{ height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 12, padding: '30px 22px 18px', boxSizing: 'border-box' }}>
               <div style={{ fontSize: 20, fontWeight: 800 }}>{org}</div>

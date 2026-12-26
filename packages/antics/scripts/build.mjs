@@ -19,6 +19,8 @@ await build({
   target: 'es2022',
   jsx: 'automatic',
   external: ['react', 'react/jsx-runtime'],
+  // every component uses hooks, so server-component frameworks must load it on the client
+  banner: { js: '"use client";' },
   chunkNames: 'chunks/[name]-[hash]',
   logLevel: 'info',
 })

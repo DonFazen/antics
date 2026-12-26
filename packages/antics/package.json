@@ -1,8 +1,10 @@
 {
   "name": "antics",
-  "version": "0.1.0",
+  "version": "0.4.0",
   "description": "Tiny, playful React components for the moments your app forgets about: festivals, downtime, waiting, wins and easter eggs.",
   "license": "MIT",
+  "homepage": "https://antics-ui.vercel.app",
+  "bugs": "https://github.com/sumithprabhu/antics/issues",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/sumithprabhu/antics.git",
@@ -42,8 +44,9 @@
   ],
   "scripts": {
     "gen": "node scripts/gen.mjs",
-    "build": "node scripts/gen.mjs && node scripts/build.mjs && tsc -p tsconfig.build.json",
-    "typecheck": "tsc --noEmit"
+    "build": "node scripts/gen.mjs && node scripts/build.mjs && tsc -p tsconfig.build.json && node scripts/types.mjs",
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "npm run typecheck && npm run build"
   },
   "peerDependencies": {
     "react": ">=18"

@@ -49,6 +49,7 @@ for (const [place, slugs] of Object.entries(P)) {
 export const placesOf = (slug: string): Place[] => where.get(slug) ?? ['card']
 
 /** The ones that explain themselves in a second, best first. Everything else follows A to Z. */
-const STARS = 'snow-pile lanyard-id-badge confetti-lands-on-ui peel-sticker-card logo-tap-gravity navbar-pet-creature 404-digit-breakout offline-paper-plane spinner-pendulum-row upload-marble-jar scratch-card-reveal googly-eyes-avatar navbar-string-lights leaf-pile-dive jelly-press-button receipt-printer-roll wipe-foggy-pane sloshing-liquid-slider grid-snake-game 404-fridge-magnets thinking-verb-reel'.split(' ')
+const STARS =
+  'snow-pile lanyard-id-badge gift-box-ribbon-pull peel-sticker-card dropzone-hungry-mouth owl-watch-eyes 404-zero-hoop snow-globe-card confetti-lands-on-ui typewriter-carriage-input sandcastle-stack-builder logo-tap-gravity cat-nap-card ink-splat-click maintenance-cone-bowling chocolate-box-grid duckling-row-follower mystery-egg-crack white-kurta-card xray-lens-hover star-pinata-swing spinner-hourglass-flip storage-full-suitcase navbar-pet-creature birthday-candle-blowout deep-keycap-button marigold-toran-navbar offline-paper-plane frog-lily-hop fetch-ball-companion scratch-card-reveal stackable-card-tower mela-giant-wheel googly-eyes-avatar goldfish-scoop-poi 404-digit-breakout'.split(' ')
 const rank = new Map(STARS.map((slug, i) => [slug, 1 - i / 40]))
 export const star = (slug: string) => rank.get(slug) ?? 0

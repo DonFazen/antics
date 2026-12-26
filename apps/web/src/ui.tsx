@@ -17,6 +17,18 @@ export function Logo() {
   )
 }
 
+/** The logo, busy: the arch turns over and the dot winks. */
+export function LogoLoader() {
+  return (
+    <div className="logo-loader" role="status" aria-label="Loading">
+      <svg viewBox="0 0 32 32" width="44" height="44" aria-hidden="true">
+        <path d="M5 24c3.5-11 7-16 11-16s7.5 5 11 16" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" />
+        <circle cx="16" cy="21" r="2.8" fill="currentColor" />
+      </svg>
+    </div>
+  )
+}
+
 const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
 
 export function TopBar({ search = true }: { search?: boolean }) {
@@ -245,7 +257,7 @@ function LiveDemo({ antic, run = 0 }: { antic: Antic; run?: number }) {
   if (!Demo) return <div className="preview-msg">No demo yet.</div>
   return (
     <Boundary key={`${antic.slug}:${run}`}>
-      <Suspense fallback={<div className="preview-msg">Loading…</div>}>
+      <Suspense fallback={<LogoLoader />}>
         <Demo />
       </Suspense>
     </Boundary>

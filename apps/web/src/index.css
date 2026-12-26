@@ -1220,3 +1220,57 @@ a.crumb:hover {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* ---------- loading ---------- */
+.logo-loader {
+  display: grid;
+  place-items: center;
+  color: var(--accent);
+  /* a quick load never flashes it */
+  animation: logo-in 0.2s 0.12s both;
+}
+.logo-loader svg {
+  overflow: visible;
+}
+.logo-loader path {
+  transform-origin: 16px 21px;
+  animation: logo-turn 1.05s cubic-bezier(0.5, -0.25, 0.3, 1.25) infinite;
+}
+.logo-loader circle {
+  transform-origin: 16px 21px;
+  animation: logo-wink 1.05s infinite;
+}
+.load-more {
+  padding: 40px 0 8px;
+}
+@keyframes logo-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes logo-turn {
+  0%,
+  8% {
+    transform: rotate(0);
+  }
+  62%,
+  100% {
+    transform: rotate(360deg);
+  }
+}
+@keyframes logo-wink {
+  0%,
+  66%,
+  86%,
+  100% {
+    transform: scaleY(1);
+  }
+  76% {
+    transform: scaleY(0.1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .logo-loader path {
+    animation: none;
+  }
+}

@@ -6,10 +6,12 @@ import { MOMENTS, PLACES } from './moments'
 import { ANTICS, BEST, GROUPS, bySlug, daysUntil, related, search, type Antic } from './registry'
 import { pick, useTaste, type TasteState } from './taste'
 import { useTweaks } from './tweak'
-import { AnticCard, Badges, Code, Heart, MiniCard, Preview, Tags, TopBar } from './ui'
+import { AnticCard, Badges, Code, Heart, LogoLoader, MiniCard, Preview, Tags, TopBar } from './ui'
 
-/** Rows shown at first, and added each time the bottom comes near. */
+/** Rows shown at first, and added each time you reach the bottom. */
 const ROWS = 5
+/** One turn of the logo between batches, so the page has an end you can feel. */
+const LOAD_MS = 900
 /** The "Best of" tab stops here: past this it is just the whole list again. With the help card that is 24, which fills its rows. */
 const BEST_COUNT = 23
 
@@ -65,10 +67,17 @@ function Grid({ items, state, note, help }: { items: Antic[]; state: TasteState;
   useEffect(() => {
     places.set(key, { y: 0, ...places.get(key), rows })
     if (!more) return
-    // a new observer after each load reports again at once if the end is still near
-    const io = new IntersectionObserver((entries) => entries.some((e) => e.isIntersecting) && setRows((n) => n + ROWS), { rootMargin: '700px 0px' })
+    // nothing loads until you are at the very bottom: the logo turns once there, then the next rows come
+    let timer: ReturnType<typeof setTimeout>
+    const io = new IntersectionObserver((entries) => {
+      clearTimeout(timer)
+      if (entries[entries.length - 1].isIntersecting) timer = setTimeout(() => setRows((n) => n + ROWS), LOAD_MS)
+    })
     io.observe(end.current!)
-    return () => io.disconnect()
+    return () => {
+      clearTimeout(timer)
+      io.disconnect()
+    }
   }, [rows, cols, more, key])
 
   return (
@@ -76,7 +85,11 @@ function Grid({ items, state, note, help }: { items: Antic[]; state: TasteState;
       <div className="agrid" ref={grid}>
         {cards}
       </div>
-      <div ref={end} aria-hidden="true" />
+      {more && (
+        <div ref={end} className="load-more">
+          <LogoLoader />
+        </div>
+      )}
     </>
   )
 }

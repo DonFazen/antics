@@ -342,7 +342,7 @@ export function PhotoLine({
                     .slice(0, 2)
                     .join('')}
               </span>
-              <span style={{ display: 'block', padding: `${size * 0.07}px 0 ${size * 0.08}px`, lineHeight: 1.2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.name}</span>
+              <span style={{ display: 'block', padding: `${size * 0.07}px 0 ${size * 0.08}px`, lineHeight: `${size * 0.138}px`, fontSize: Math.max(9, Math.min(size * 0.115, (size * 1.36) / p.name.length)), overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.name}</span>
             </Tag>
           </li>
         )

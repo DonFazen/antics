@@ -1,6 +1,6 @@
 import react from '@vitejs/plugin-react'
 import { fileURLToPath } from 'node:url'
-import { defineConfig } from 'vite'
+import { defineConfig, type Plugin } from 'vite'
 
 const lib = fileURLToPath(new URL('../../packages/antics/src', import.meta.url))
 
@@ -21,10 +21,30 @@ const tweakableDemos = {
   },
 }
 
+/** On Vercel the files in api/ are functions. This runs the same files during development. */
+const api: Plugin = {
+  name: 'api',
+  configureServer(server) {
+    server.middlewares.use('/api', async (req, res, next) => {
+      const name = /^\/([a-z]+)(\?|$)/.exec(req.url ?? '')?.[1]
+      if (!name) return next()
+      try {
+        const handler = (await server.ssrLoadModule(`/api/${name}.ts`))[req.method ?? 'GET']
+        let body = ''
+        for await (const part of req) body += part
+        const out: Response = await handler(new Request(`http://localhost${req.originalUrl}`, { method: req.method, headers: req.headers as Record<string, string>, body: body || undefined }))
+        res.writeHead(out.status, Object.fromEntries(out.headers)).end(await out.text())
+      } catch (e) {
+        next(e)
+      }
+    })
+  },
+}
+
 // The site runs straight off the library source, so a new component shows up
 // as soon as its folder exists.
 export default defineConfig({
-  plugins: [tweakableDemos, react()],
+  plugins: [tweakableDemos, react(), api],
   resolve: {
     alias: [
       { find: /^antics-ui$/, replacement: `${lib}/index.ts` },

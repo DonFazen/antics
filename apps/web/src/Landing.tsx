@@ -4,7 +4,7 @@ import { inWindow } from 'antics-ui/core'
 import { SnowPile } from 'antics-ui/snow-pile'
 import { DemoPrompt } from '../../../packages/antics/src/demo-kit'
 import { ANTICS, GROUPS, IN_SEASON, bySlug, type Antic } from './registry'
-import { INSTALL, ON_NPM, REPO } from './release'
+import { INSTALL, REPO } from './release'
 import { People } from './People'
 import { useTaste } from './taste'
 import { AnticCard, Code, CopyButton, MiniCard, TopBar } from './ui'
@@ -52,16 +52,13 @@ export function Landing() {
             <Link className="btn primary" to="/discover">
               Browse {ANTICS.length} components
             </Link>
-            {ON_NPM ? (
-              <span className="install">
-                <code>{INSTALL}</code>
-                <CopyButton text={INSTALL} />
-              </span>
-            ) : (
-              <a className="btn" href={REPO}>
-                View on GitHub
-              </a>
-            )}
+            <a className="btn" href={REPO}>
+              View on GitHub
+            </a>
+            <span className="install">
+              <code>{INSTALL}</code>
+              <CopyButton text={INSTALL} />
+            </span>
           </div>
 
           {COUNTDOWN ? (
@@ -136,15 +133,13 @@ export function Landing() {
           <div>
             <h2>Wrap it. Schedule it. Forget it.</h2>
             <p className="sub">
-              {ON_NPM ? 'Install once, import only what you use.' : 'The npm package is on its way. This is all it will take.'} Give a component a date window and it shows up on time each year and removes
+              Install once, import only what you use. Give a component a date window and it shows up on time each year and removes
               itself afterwards.
             </p>
             <ol className="steps">
-              {ON_NPM && (
-                <li>
-                  <code>{INSTALL}</code>
-                </li>
-              )}
+              <li>
+                <code>{INSTALL}</code>
+              </li>
               <li>Wrap the element you want it to play on.</li>
               <li>
                 Optionally add <code>from</code> and <code>to</code>.

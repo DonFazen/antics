@@ -4,7 +4,7 @@ import { Customise } from './Customise'
 import { withProps } from './controls'
 import { MOMENTS, PLACES } from './moments'
 import { ANTICS, BEST, GROUPS, bySlug, daysUntil, related, search, type Antic } from './registry'
-import { INSTALL, ON_NPM, REPO } from './release'
+import { INSTALL, ON_NPM } from './release'
 import { pick, useTaste, type TasteState } from './taste'
 import { useTweaks } from './tweak'
 import { AnticCard, Badges, Code, Heart, LogoLoader, MiniCard, Preview, Tags, TopBar } from './ui'
@@ -327,16 +327,9 @@ function Detail({ antic, state }: { antic: Antic; state: TasteState }) {
       <Preview antic={antic} tweaks={tweaks} />
       <Customise antic={antic} tweaks={tweaks} />
 
-      {ON_NPM ? (
-        <>
-          <h2>Install</h2>
-          <Code code={INSTALL} plain />
-        </>
-      ) : (
-        <p className="note">
-          The npm package is on its way. Until then, the <a href={`${REPO}/tree/main/packages/antics/src/components/${antic.slug}`}>source is on GitHub</a>.
-        </p>
-      )}
+      <h2>Install</h2>
+      <Code code={INSTALL} plain />
+      {!ON_NPM && <p className="note">Straight from the GitHub release for now. Coming to npm as antics-ui; your imports will stay the same.</p>}
 
       <h2>Use</h2>
       <Code code={usage} />

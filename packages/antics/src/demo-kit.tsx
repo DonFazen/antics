@@ -127,3 +127,18 @@ export function DemoNav({ items = ['Home', 'Docs', 'Pricing', 'Blog'], style }: 
     </nav>
   )
 }
+
+/** A dozen made-up people with drawn portraits, for demos that need faces. */
+export const DEMO_PEOPLE = 'Ines Moreau,Tom Okafor,Mei Tanaka,Raj Patel,Lena Vogt,Sam Reyes,Aiko Mori,Omar Haddad,Nia Mensah,Leo Rossi,Priya Nair,Finn Larsen'.split(',').map((name, i) => {
+  const at = (list: string) => '#' + list.split(' ')[i]
+  const skin = at('f6cfb0 8a5638 f3d0ac b97a50 fadcc6 d79c70 f5d3b3 c68a5e 7a4a30 ecb98f b5764c fbdcc8')
+  const hair = at('7a3b1d 1c1512 22181a 17120f e0b050 3b2417 2b1b2c 1b1614 1a1210 5a3218 17110f c9632e')
+  const wall = at('ffb199 9ad1ff ffd98a b9e6c9 cdbcff ffc2d6 a8e0e6 ffe0a6 c5e1a5 b7c8ff ffc9a3 b2dfdb')
+  const top = at('2d6cdf ef5b5b 2a9d6f f0a202 6a4cc3 14788a e4572e 34495e d81e5b 208b5d 7b2d8b 2b59c3')
+  const long = `<path d="M22 50c-3-32 59-32 56 0l3 30H67V50H33v30H19z" fill="${hair}"/>`
+  const back = i % 2 ? '' : long
+  const fringe = ['M27 45c2-26 44-26 46 0-9-9-15-12-23-13-7 5-15 8-23 13z', 'M27 44c0-28 46-28 46 0l-4-9c-12-4-26-4-38 0z', 'M26 47c0-29 48-29 48 0-8-7-20-8-24-8s-16 1-24 8z'][i % 3]
+  const extra = i % 4 === 3 ? `<path d="M34 58c2 20 30 20 32 0-3 6-9 5-16 5s-13 1-16-5z" fill="${hair}"/>` : i % 5 === 2 ? '<g fill="none" stroke="#2a2a35" stroke-width="2"><circle cx="41" cy="50" r="6.500"/><circle cx="59" cy="50" r="6.500"/><path d="M47.500 50h5"/></g>' : ''
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M0 0h100v100H0z" fill="${wall}"/>${back}<path d="M12 104c2-26 20-28 38-28s36 2 38 28z" fill="${top}"/><path d="M42 66h16v13q-8 7-16 0z" fill="${skin}"/><ellipse cx="50" cy="51" rx="21" ry="23" fill="${skin}"/>${extra}<g fill="#22202a"><circle cx="41" cy="50" r="2.400"/><circle cx="59" cy="50" r="2.400"/></g><path d="M42 60q8 8 16 0" fill="none" stroke="#7d2f2a" stroke-width="2.500" stroke-linecap="round"/><path d="${fringe}" fill="${hair}"/></svg>`
+  return { name, src: `data:image/svg+xml,${encodeURIComponent(svg)}` }
+})

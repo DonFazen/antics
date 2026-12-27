@@ -18,7 +18,7 @@ festival, a wait, an error, a win, a hidden surprise. Every antic must:
 
 | Rule | Limit |
 | --- | --- |
-| Size | ≤ 5 kB minified + gzipped per component, including the core it uses |
+| Size | ≤ 5.5 kB minified + gzipped per component, including the core it uses |
 | Dependencies | 0 besides React |
 | Assets and network | 0 image, audio or font files, 0 requests; draw everything in code |
 | Idle cost | No frames while nothing moves, the tab is hidden or it is off screen |

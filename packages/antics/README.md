@@ -477,4 +477,4 @@ Get a pull request merged and your picture joins them, here and on [the site](ht
 
 ## License
 
-[MIT](https://github.com/sumithprabhu/antics/blob/main/LICENSE) © [sumithprabhu](https://github.com/sumithprabhu)
+[MIT](https://github.com/sumithprabhu/antics/blob/main/LICENSE)

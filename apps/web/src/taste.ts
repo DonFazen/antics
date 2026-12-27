@@ -1,6 +1,7 @@
 // What this visitor told us and which components they hearted. Lives in their
-// own browser and nowhere else.
+// own browser; only the hearts are also counted, without a name (likes.ts).
 import { useState } from 'react'
+import { vote } from './likes'
 import { MOMENTS, PLACES, star, type Moment, type Place } from './moments'
 import { ANTICS, bySlug, type Antic } from './registry'
 
@@ -13,7 +14,7 @@ export interface Taste {
 const KEY = 'antics:taste'
 const list = <T extends string>(v: unknown, known: (x: T) => boolean): T[] => (Array.isArray(v) ? v.filter(known) : [])
 
-function read(): Taste {
+export function read(): Taste {
   let t: Partial<Taste> = {}
   try {
     t = JSON.parse(localStorage.getItem(KEY) ?? '{}') ?? {}
@@ -33,6 +34,7 @@ export function useTaste() {
     const now = taste[key] as string[]
     const next = { ...taste, [key]: now.includes(value) ? now.filter((x) => x !== value) : [...now, value] }
     set(next)
+    if (key === 'kept') vote(value, next.kept.includes(value))
     try {
       localStorage.setItem(KEY, JSON.stringify(next))
     } catch {

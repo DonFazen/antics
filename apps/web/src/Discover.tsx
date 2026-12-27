@@ -4,6 +4,7 @@ import { Customise } from './Customise'
 import { withProps } from './controls'
 import { MOMENTS, PLACES } from './moments'
 import { ANTICS, BEST, GROUPS, bySlug, daysUntil, related, search, type Antic } from './registry'
+import { INSTALL, ON_NPM, REPO } from './release'
 import { pick, useTaste, type TasteState } from './taste'
 import { useTweaks } from './tweak'
 import { AnticCard, Badges, Code, Heart, LogoLoader, MiniCard, Preview, Tags, TopBar } from './ui'
@@ -119,7 +120,7 @@ function All() {
 
 function Help({ state }: { state: TasteState }) {
   const { taste, flip } = state
-  const { moments, places, kept } = taste
+  const { moments, places } = taste
   // hearts count from the next visit or answer, so liking a card does not shuffle the page under the cursor
   const { fits, close } = useMemo(() => pick(taste), [moments, places])
   const why = new Map([...fits, ...close].map((r) => [r.antic.slug, r.why]))
@@ -145,7 +146,7 @@ function Help({ state }: { state: TasteState }) {
             </button>
           ))}
         </div>
-        <p>Tap any that fit. Your answers and likes stay in this browser.</p>
+        <p>Tap any that fit. Your answers stay in this browser. Likes are counted, without your name.</p>
       </section>
       {answered && (
         <>
@@ -159,23 +160,18 @@ function Help({ state }: { state: TasteState }) {
           <Grid key={`close${key}`} items={close.map((r) => r.antic)} state={state} note={note} />
         </>
       )}
-      {kept.length > 0 && (
-        <>
-          <h2 className="ask-head">You liked</h2>
-          <div className="liked">
-            {kept.map((slug) => (
-              <Link key={slug} to={`/discover/${slug}`}>
-                {bySlug.get(slug)!.title}
-              </Link>
-            ))}
-          </div>
-        </>
-      )}
     </>
   )
 }
 
-export type Tab = 'best' | 'all' | 'help'
+/** What you hearted, newest first. Taking a heart back leaves the card until you return. */
+function Liked({ state }: { state: TasteState }) {
+  const [items] = useState(() => state.taste.kept.map((slug) => bySlug.get(slug)!).reverse())
+  if (!items.length) return <p className="empty">Nothing here yet. Tap the heart on a component and it is kept here.</p>
+  return <Grid items={items} state={state} />
+}
+
+export type Tab = 'best' | 'all' | 'help' | 'liked'
 
 function Browse({ tab, moment, tag, state }: { tab: Tab; moment?: string; tag?: string; state: TasteState }) {
   const [params, setParams] = useSearchParams()
@@ -184,7 +180,7 @@ function Browse({ tab, moment, tag, state }: { tab: Tab; moment?: string; tag?: 
   const clear = () => setQ('')
   const group = GROUPS.find((g) => g.id === moment)
   const found = useMemo(() => (q.trim() ? search(q) : []), [q])
-  const name = group?.title ?? (tag ? `#${tag}` : tab === 'all' ? 'All components' : tab === 'help' ? 'Help me choose' : 'Discover')
+  const name = group?.title ?? (tag ? `#${tag}` : tab === 'all' ? 'All components' : tab === 'help' ? 'Help me choose' : tab === 'liked' ? 'Liked' : 'Discover')
   useEffect(() => {
     document.title = `${name} · antics`
   }, [name])
@@ -231,6 +227,7 @@ function Browse({ tab, moment, tag, state }: { tab: Tab; moment?: string; tag?: 
     }
     if (tab === 'all') return <All />
     if (tab === 'help') return <Help state={state} />
+    if (tab === 'liked') return <Liked state={state} />
     if (group) return <Grid key={group.id} items={group.items} state={state} note={group.id === 'season' ? when : undefined} help />
     return <Grid key="best" items={BEST.slice(0, BEST_COUNT)} state={state} help />
   }
@@ -261,6 +258,7 @@ function Browse({ tab, moment, tag, state }: { tab: Tab; moment?: string; tag?: 
           </NavLink>
         ))}
         <NavLink to="/discover/all">All</NavLink>
+        {(state.taste.kept.length > 0 || tab === 'liked') && <NavLink to="/discover/liked">Liked ({state.taste.kept.length})</NavLink>}
         <NavLink to="/discover/help" className="tab-help">
           Help me choose
         </NavLink>
@@ -329,8 +327,16 @@ function Detail({ antic, state }: { antic: Antic; state: TasteState }) {
       <Preview antic={antic} tweaks={tweaks} />
       <Customise antic={antic} tweaks={tweaks} />
 
-      <h2>Install</h2>
-      <Code code="npm install antics-ui" plain />
+      {ON_NPM ? (
+        <>
+          <h2>Install</h2>
+          <Code code={INSTALL} plain />
+        </>
+      ) : (
+        <p className="note">
+          The npm package is on its way. Until then, the <a href={`${REPO}/tree/main/packages/antics/src/components/${antic.slug}`}>source is on GitHub</a>.
+        </p>
+      )}
 
       <h2>Use</h2>
       <Code code={usage} />

@@ -1,8 +1,10 @@
 import { Component, Suspense, lazy, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
+import { SHOW_FROM, useLikes } from './likes'
 import { PLACES } from './moments'
 import { ANTICS, GROUPS, IN_SEASON, NEW, search, type Antic } from './registry'
+import { REPO } from './release'
 import { TweakContext, type TweakState } from './tweak'
 
 export function Logo() {
@@ -57,7 +59,15 @@ export function TopBar({ search = true }: { search?: boolean }) {
           </button>
         )}
         <NavLink to="/discover">Discover</NavLink>
-        <a href="/#start">Get started</a>
+        <a href="/#start" className="nav-start">
+          Get started
+        </a>
+        <a href={REPO} className="star" target="_blank" rel="noreferrer" aria-label="Star antics on GitHub">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+            <path d="M12 3l2.7 5.7 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3 1.2-6.2L3 9.5l6.3-.8z" fill="currentColor" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+          </svg>
+          Star
+        </a>
       </nav>
       {open && <Palette onClose={() => setOpen(false)} />}
     </header>
@@ -346,11 +356,13 @@ export function AnticCard({ antic, note, kept, onKeep }: { antic: Antic; note?: 
 export const goes = (a: Antic) => (a.moment === 'wait' ? 'Shows while something loads' : PLACES.find((p) => p.id === a.places[0])!.goes)
 
 export function Heart({ antic, kept, onKeep }: { antic: Antic; kept: boolean; onKeep: () => void }) {
+  const n = useLikes(antic.slug)
   return (
     <button type="button" className="heart" aria-pressed={kept} aria-label={`Like ${antic.title}`} title={kept ? 'Liked' : 'Like it to see more like this'} onClick={onKeep}>
       <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
         <path d="M12 20.5C5 15.5 3 12 3 8.8 3 6 5.2 4 7.7 4c1.8 0 3.4 1 4.3 2.6C12.9 5 14.5 4 16.3 4 18.8 4 21 6 21 8.8c0 3.2-2 6.7-9 11.7z" fill={kept ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
       </svg>
+      {n >= SHOW_FROM && <span>{n}</span>}
     </button>
   )
 }

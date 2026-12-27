@@ -88,7 +88,6 @@ const RANGE: Record<string, Record<string, [number, number, number?]>> = {
   'pinwheel-spin-corner': { size: [10, 40] },
   'plucked-rope-text': { tension: [0.3, 3, 0.1], damping: [0.3, 3, 0.1] },
   'pointer-chaser-critter': { size: [6, 24], gap: [16, 90] },
-  'pongal-pot-boilover': { at: [0.1, 0.9, 0.01] },
   'bird-perch-navbar': { count: [1, 8], scare: [200, 2000, 50], size: [0.7, 1.8, 0.1], headroom: [50, 130] },
   'praise-sticker-slap': { size: [40, 110] },
   'price-tag-slasher': { anchor: [0.1, 0.9, 0.01] },

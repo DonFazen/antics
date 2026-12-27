@@ -3,6 +3,7 @@
 import type { ComponentType } from 'react'
 import { inWindow } from '../../../packages/antics/src/core'
 import type { AnticMeta } from '../../../packages/antics/src/types'
+import { popularity } from './likes'
 import { MOMENTS, MOMENT_OF, PLACES, placesOf, star, type Moment, type Place } from './moments'
 
 const metaModules = import.meta.glob<{ meta: AnticMeta }>('../../../packages/antics/src/components/*/meta.ts', { eager: true })
@@ -52,8 +53,9 @@ export const ANTICS: Antic[] = metas
 
 export const bySlug = new Map(ANTICS.map((a) => [a.slug, a]))
 
-/** Best first. */
-export const BEST = [...ANTICS].sort((a, b) => star(b.slug) - star(a.slug))
+/** Best first: our picks, moved up by what visitors like. */
+const rank = (a: Antic) => star(a.slug) + popularity(a.slug)
+export const BEST = [...ANTICS].sort((a, b) => rank(b) - rank(a))
 
 /** Days until this component's season starts: 0 while it is on, a large number if it has none. */
 export function daysUntil(a: Antic): number {
@@ -72,7 +74,13 @@ export const GROUPS = MOMENTS.map((moment) => {
   return { ...moment, items }
 })
 
-export const IN_SEASON = ANTICS.filter((a) => a.inSeason)
+/** Days a season lasts, so a festival can go ahead of "winter". */
+const length = ({ season }: Antic) => {
+  const [from, to] = [season!.from, season!.to].map((d) => Date.UTC(2001, +d.slice(0, 2) - 1, +d.slice(3)) / 864e5)
+  return (to - from + 365) % 365
+}
+/** On right now, the shortest-lived first. */
+export const IN_SEASON = ANTICS.filter((a) => a.inSeason).sort((a, b) => length(a) - length(b) || star(b.slug) - star(a.slug))
 export const NEW = ANTICS.filter((a) => a.isNew)
 
 /* ---------- search ---------- */

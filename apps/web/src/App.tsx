@@ -10,6 +10,7 @@ export default function App() {
         <Route path="/discover" element={<Discover />} />
         <Route path="/discover/all" element={<Discover tab="all" />} />
         <Route path="/discover/help" element={<Discover tab="help" />} />
+        <Route path="/discover/liked" element={<Discover tab="liked" />} />
         <Route path="/discover/c/:moment" element={<Discover />} />
         <Route path="/discover/tag/:tag" element={<Discover />} />
         <Route path="/discover/:slug" element={<Discover />} />

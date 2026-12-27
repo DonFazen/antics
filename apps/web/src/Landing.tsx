@@ -158,7 +158,9 @@ export function Landing() {
         </section>
       </main>
       <footer className="footer">
-        <span>antics · MIT licensed</span>
+        <span>
+          antics · made by <a href="https://github.com/sumithprabhu">sumithprabhu</a> · MIT licensed
+        </span>
         <a href={REPO}>GitHub</a>
       </footer>
     </>

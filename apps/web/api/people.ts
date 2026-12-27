@@ -1,4 +1,4 @@
-// Everyone with a commit in the repo, newest list from GitHub, kept for an hour.
+// Everyone who has helped, from GitHub's list of contributors, kept for an hour. The owner is not on it.
 //   /api/people              the list, for the home page
 //   /api/people?n=0          the round picture of the first person, for the README
 //   /api/people?n=0&go=1     opens their GitHub profile
@@ -23,7 +23,7 @@ async function people(): Promise<Person[]> {
     if (!res.ok) throw new Error(`GitHub said ${res.status}`)
     const all = (await res.json()) as { login: string; avatar_url: string; type: string }[]
     const list = all
-      .filter((p) => p.type === 'User' && /^[\w-]+$/.test(p.login) && p.avatar_url.startsWith(AVATARS))
+      .filter((p) => p.type === 'User' && p.login !== REPO.split('/')[0] && /^[\w-]+$/.test(p.login) && p.avatar_url.startsWith(AVATARS))
       .map((p) => ({ name: p.login, src: `${p.avatar_url.split('?')[0]}?s=240`, href: `https://github.com/${p.login}` }))
     kept = { at: Date.now(), list }
     return list

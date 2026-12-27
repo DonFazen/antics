@@ -134,6 +134,8 @@ export interface Frame {
   pointer: Pointer
   /** The user asked for reduced motion: draw a still frame and return false. */
   reduced: boolean
+  /** Turns `var(--x)` into a finished colour. Only needed for a second canvas: `ctx` does it by itself. */
+  readColor: (color: string) => string
 }
 
 /** Return `false` to put the loop to sleep until the next pointer event, resize or `wake()`. */
@@ -143,6 +145,43 @@ export interface AnticCanvas {
   ref: RefObject<HTMLCanvasElement | null>
   /** Restart a sleeping loop. Safe to call any time. */
   wake: () => void
+}
+
+/**
+ * A canvas cannot read `var(--accent)`: it throws, or paints black. This lets a hidden element inside
+ * the canvas work the colour out, for everything painted with `ctx`. Returns that reader, and a way to
+ * make it look again.
+ */
+function readVars(ctx: CanvasRenderingContext2D) {
+  const probe = document.createElement('i')
+  probe.style.display = 'none'
+  let known: Record<string, string> = {}
+  const readColor = (value: string) => {
+    if (!/var\(/.test(value)) return value
+    if (!known[value]) {
+      ctx.canvas.append(probe)
+      probe.style.color = value
+      known[value] = getComputedStyle(probe).color
+    }
+    return known[value]
+  }
+  const proto = CanvasRenderingContext2D.prototype
+  for (const key of ['fillStyle', 'strokeStyle', 'shadowColor']) {
+    const own = Object.getOwnPropertyDescriptor(proto, key)!
+    Object.defineProperty(ctx, key, { ...own, set: (value) => own.set!.call(ctx, readColor(value)) })
+  }
+  for (const key of ['createLinearGradient', 'createRadialGradient', 'createConicGradient'] as const) {
+    ctx[key] = (...at: number[]) => {
+      const gradient = (proto[key] as (...at: number[]) => CanvasGradient).apply(ctx, at)
+      const add = gradient.addColorStop
+      gradient.addColorStop = (stop, color) => add.call(gradient, stop, readColor(color))
+      return gradient
+    }
+  }
+  const forget = () => {
+    known = {}
+  }
+  return [readColor, forget] as const
 }
 
 /**
@@ -161,8 +200,9 @@ export function useAnticCanvas(draw: Draw, enabled = true): AnticCanvas {
     if (!canvas || !ctx || !enabled) return
 
     const pointer: Pointer = { x: -1e4, y: -1e4, vx: 0, vy: 0, down: false, inside: false }
+    const [readColor, forget] = readVars(ctx)
     const motion = typeof matchMedia === 'function' ? matchMedia(RM) : null
-    const frame: Frame = { ctx, canvas, w: 0, h: 0, dt: 0, t: 0, pointer, reduced: motion?.matches ?? false }
+    const frame: Frame = { ctx, canvas, w: 0, h: 0, dt: 0, t: 0, pointer, reduced: motion?.matches ?? false, readColor }
     let raf = 0
     let last = 0
     let onScreen = true
@@ -187,6 +227,7 @@ export function useAnticCanvas(draw: Draw, enabled = true): AnticCanvas {
       if (!frame.w) hold = 60 // scaled down to nothing: there is no room to draw yet
       if (hold && --hold) return watch > 0 ? wake() : undefined
       frame.t += frame.dt
+      forget() // the theme may have changed since the last frame
       const keep = drawRef.current(frame)
       unseen = false
       if (lifted) {
@@ -290,12 +331,19 @@ export function useAnticCanvas(draw: Draw, enabled = true): AnticCanvas {
     for (const type of ends) window.addEventListener(type, look)
     motion?.addEventListener('change', onMotionChange)
     document.addEventListener('visibilitychange', wake)
+    // a theme switch is a new class or attribute at the top of the page, or the system going dark: show it even if asleep
+    const theme = new MutationObserver(wake)
+    for (const el of [document.documentElement, document.body]) theme.observe(el, { attributes: true })
+    const dark = motion && matchMedia('(prefers-color-scheme: dark)')
+    dark?.addEventListener('change', wake)
     resize()
     if (watch) hold = 60
 
     return () => {
       cancelAnimationFrame(raf)
       ro.disconnect()
+      theme.disconnect()
+      dark?.removeEventListener('change', wake)
       io.disconnect()
       for (const type of events) window.removeEventListener(type, onPointer)
       for (const type of ends) window.removeEventListener(type, look)

@@ -80,6 +80,7 @@ export function LaunchTearoffCalendar({
     bump: 0,
     art: new Map<number, HTMLCanvasElement>(),
     look: '',
+    readColor: (c: string) => c,
   }).current
 
   const sheet = (day: number, x0: number, y0: number): Sheet => {
@@ -93,7 +94,8 @@ export function LaunchTearoffCalendar({
 
   /** The printed page, drawn once per day and look. */
   const print = (day: number) => {
-    const look = [size, color, paperColor, inkColor, heading, unit, teasers, total].join()
+    const [main, paper, ink] = [color, paperColor, inkColor].map(s.readColor)
+    const look = [size, main, paper, ink, heading, unit, teasers, total].join()
     if (s.look !== look) {
       s.look = look
       s.art.clear()
@@ -104,23 +106,23 @@ export function LaunchTearoffCalendar({
     c.width = c.height = size * 2
     const k = c.getContext('2d')!
     k.scale(size / 105, size / 105) // the page is drawn on a 210 by 210 grid
-    k.fillStyle = paperColor
+    k.fillStyle = paper
     k.fillRect(0, 0, 210, 210)
-    k.fillStyle = color
+    k.fillStyle = main
     k.fillRect(0, 0, 210, 40)
     k.textAlign = 'center'
     k.textBaseline = 'middle'
     k.fillStyle = '#fff'
     k.font = '800 16px system-ui,sans-serif'
     k.fillText(heading, 105, 22, 190)
-    k.fillStyle = inkColor
+    k.fillStyle = ink
     k.font = `900 ${day > 9 ? 100 : 112}px system-ui,"Arial Black",sans-serif`
     k.fillText(String(day), 105, 101)
     k.font = '700 15px system-ui,sans-serif'
     k.fillText(day === 1 ? unit[0] : unit[1], 105, 157)
     const note = teasers[total - day]
     if (note) {
-      k.fillStyle = color
+      k.fillStyle = main
       k.font = '600 13px system-ui,sans-serif'
       k.fillText(note, 105, 185, 194)
     }
@@ -130,7 +132,8 @@ export function LaunchTearoffCalendar({
     return c
   }
 
-  const draw = ({ ctx, w, h, dt, pointer, reduced }: Frame) => {
+  const draw = ({ ctx, w, h, dt, pointer, reduced, readColor }: Frame) => {
+    s.readColor = readColor
     const x0 = (w - size) / 2
     const y0 = B + TOP
     if (left < 1) s.top = null

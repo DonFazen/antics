@@ -90,12 +90,13 @@ export function BubbleRisePop({
   }
   const solid = (x: number, y: number) => s.blocks.some((o) => x > o.l && x < o.r && y > o.t && y < o.b)
 
-  const draw = ({ ctx, w, h, dt, pointer: p, reduced }: Frame) => {
+  const draw = ({ ctx, w, h, dt, pointer: p, reduced, readColor }: Frame) => {
     if (w < 40) return false
-    const tint = filmColors.join()
+    const rim = filmColors.map(readColor)
+    const tint = rim.join()
     if (s.tint !== tint || !s.sprite) {
       s.tint = tint
-      s.sprite = film(filmColors.length ? filmColors : FILM)
+      s.sprite = film(rim.length ? rim : FILM)
     }
     if (s.w !== w) {
       s.w = w

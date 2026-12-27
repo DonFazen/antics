@@ -71,7 +71,7 @@ export function FireflyCupGather({
     lightOf: '',
   }).current
 
-  const draw = ({ ctx, w, h, dt, pointer, reduced }: Frame) => {
+  const draw = ({ ctx, w, h, dt, pointer, reduced, readColor }: Frame) => {
     if (w < 2 || h < 2) return
     const n = clamp(count | 0, 1, MAX)
     const flies = s.flies
@@ -166,7 +166,7 @@ export function FireflyCupGather({
     ctx.fill()
 
     /* the light: one unit-radius gradient, scaled and placed per fly */
-    if (!s.light || s.lightOf !== color) {
+    if (!s.light || s.lightOf !== readColor(color)) {
       ctx.fillStyle = '#d9f76a'
       ctx.fillStyle = color // an unusable colour is ignored and the default stays
       const c = ctx.fillStyle
@@ -178,7 +178,7 @@ export function FireflyCupGather({
       g.addColorStop(0.62, hex + '1c')
       g.addColorStop(1, hex + '00')
       s.light = g
-      s.lightOf = color
+      s.lightOf = readColor(color)
     }
     ctx.fillStyle = s.light
     for (let i = 0; i < n; i++) {

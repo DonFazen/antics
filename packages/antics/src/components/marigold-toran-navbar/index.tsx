@@ -145,7 +145,7 @@ export function MarigoldToranNavbar({
     }
   }
 
-  const draw = ({ ctx, canvas, w, h, dt, pointer, reduced }: Frame) => {
+  const draw = ({ ctx, canvas, w, h, dt, pointer, reduced, readColor }: Frame) => {
     if (!w) return false // hidden or not laid out yet
     const bw = w - SIDE * 2
     const top = h - drop
@@ -249,7 +249,7 @@ export function MarigoldToranNavbar({
       ctx.save()
       ctx.translate(x, y)
       ctx.rotate(a)
-      ctx.drawImage(sprite(hues[hue % hues.length]), -S, -S, S * 2, S * 2)
+      ctx.drawImage(sprite(readColor(hues[hue % hues.length])), -S, -S, S * 2, S * 2)
       ctx.restore()
     }
     for (const b of beads) if (b.kind === 1) flower(b.x, b.y, b.hue, b.grow, b.hue)

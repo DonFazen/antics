@@ -62,6 +62,7 @@ export function InboxZeroZenGarden({
       { fx: 0.06, fy: 0.56, r: 5, age: 1 },
       { fx: 0.87, fy: 0.84, r: 9, age: 1 },
     ] as Pebble[],
+    look: '',
     stale: false, // colours changed: repaint
     press: false, // the current press started on bare sand
     raking: false,
@@ -73,13 +74,16 @@ export function InboxZeroZenGarden({
     ly: 0,
   }).current
 
-  const draw = ({ ctx, w, h, dt, pointer, reduced }: Frame) => {
+  const draw = ({ ctx, w, h, dt, pointer, reduced, readColor }: Frame) => {
     if (w < 2 || h < 2) return false
     const c: Palette = [sand, groove, ridge, stone]
     const q = s.q
     // Resizing wipes the canvas and resets its state, which is how we notice.
     let full = s.stale || ctx.lineJoin !== 'round'
     s.stale = false
+    const look = c.map(readColor).join()
+    if (s.look !== look) full = true
+    s.look = look
     let live = false
 
     for (const p of s.peb) {

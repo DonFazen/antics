@@ -57,6 +57,7 @@ export function OfflinePageDoodle({
     dust: [] as number[][], // x, y, vx, vy, life
     wipe: 0, // 0..1 while the eraser sweeps
     tone: '#fff',
+    readColor: (c: string) => c,
   }).current
   const show = enabled && board
 
@@ -64,7 +65,7 @@ export function OfflinePageDoodle({
     const c = ink.current?.getContext('2d')
     if (!c) return
     const n = Math.max(1, Math.hypot(x1 - x0, y1 - y0) / 1.4)
-    c.fillStyle = color
+    c.fillStyle = s.readColor(color)
     // chalk is a scatter of grains, denser in the middle
     for (let i = 0; i < n; i++) {
       const x = lerp(x0, x1, i / n)
@@ -102,7 +103,8 @@ export function OfflinePageDoodle({
     for (let a = 0; a < TAU; a += TAU / 9) stroke(x + Math.cos(a) * 32, y + Math.sin(a) * 32, x + Math.cos(a) * 43, y + Math.sin(a) * 43, chalks[1 % chalks.length])
   }
 
-  const draw = ({ ctx, w, h, dt, reduced }: Frame) => {
+  const draw = ({ ctx, w, h, dt, reduced, readColor }: Frame) => {
+    s.readColor = readColor
     const H = h - LEDGE
     if (w < 1 || H < 1) return false
     const c = (ink.current ??= document.createElement('canvas'))

@@ -151,7 +151,7 @@ export function LohriBonfireToss({
     }
   }
 
-  const draw = ({ ctx, w, h, dt, t, pointer, reduced }: Frame) => {
+  const draw = ({ ctx, w, h, dt, t, pointer, reduced, readColor }: Frame) => {
     const bw = w - SIDE * 2
     if (bw < 120) return false // not laid out yet
     const fx = SIDE + clamp(bw * position, 46, bw - 120)
@@ -172,13 +172,13 @@ export function LohriBonfireToss({
     const R = 150 + 170 * s.heat
     const light = (alpha: number, r: number) => {
       ctx.globalAlpha = clamp(glow * alpha * (reduced ? 1 : 0.94 + Math.sin(t * 13) * 0.04 + Math.sin(t * 29) * 0.03), 0, 1)
-      ctx.drawImage(blob(flameColors[1]), fx - r, TOP - r * 0.7, r * 2, r * 1.4)
+      ctx.drawImage(blob(readColor(flameColors[1])), fx - r, TOP - r * 0.7, r * 2, r * 1.4)
     }
     light(0.55 + s.heat * 0.3, R)
     ctx.restore()
     ctx.globalAlpha = 0.24
     const halo = Math.min(tall * 1.4, fx, 150) // stays inside the canvas
-    ctx.drawImage(blob(flameColors[1]), fx - halo, TOP - halo * 1.15, halo * 2, halo * 1.8)
+    ctx.drawImage(blob(readColor(flameColors[1])), fx - halo, TOP - halo * 1.15, halo * 2, halo * 1.8)
     ctx.globalAlpha = 1
 
     /* food in the hand, in the air, or on the ledge */
@@ -295,7 +295,7 @@ export function LohriBonfireToss({
       const r = f.r * (0.35 + k * 0.85)
       const y = reduced ? TOP - 12 + f.y * tall : f.y
       ctx.globalAlpha = Math.min(1, k * 1.5) * 0.4
-      ctx.drawImage(blob(flameColors[k > 0.72 ? 0 : k > 0.36 ? 1 : 2]), f.x - r, y - r * 1.35, r * 2, r * 2.7)
+      ctx.drawImage(blob(readColor(flameColors[k > 0.72 ? 0 : k > 0.36 ? 1 : 2])), f.x - r, y - r * 1.35, r * 2, r * 2.7)
     }
     ctx.lineWidth = 2
     for (let i = s.sparks.length - 1; i >= 0; i--) {

@@ -82,9 +82,10 @@ export function SprayGraffitiOverlay({
     ly: 0,
     fresh: false,
   }).current
-  const color = colors[can] ?? ''
+  const chosen = colors[can] ?? ''
 
-  const draw = ({ ctx, w, h, dt, t, reduced }: Frame) => {
+  const draw = ({ ctx, w, h, dt, t, reduced, readColor }: Frame) => {
+    const color = readColor(chosen)
     const scale = Math.min(devicePixelRatio || 1, 2)
     if (!s.paint || s.w !== w || s.h !== h) {
       // keep the picture when the element changes size
@@ -278,7 +279,7 @@ export function SprayGraffitiOverlay({
             <div ref={ghost} style={at({ left: BLEED, top: BLEED, opacity: 0, pointerEvents: 'none', transformOrigin: '0 0' })}>
               {/* the nozzle sits on the pointer */}
               <div style={{ marginLeft: 5, marginTop: -4 }}>
-                <Can color={color} h={canSize * 1.35} />
+                <Can color={chosen} h={canSize * 1.35} />
               </div>
             </div>
           </div>

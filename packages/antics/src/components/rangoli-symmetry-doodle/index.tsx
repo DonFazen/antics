@@ -45,6 +45,7 @@ export function RangoliSymmetryDoodle({
   const [bowl, setBowl] = useState(0)
   const color = hues[bowl % hues.length]
   const s = useRef({
+    readColor: (c: string) => c,
     floor: null as HTMLCanvasElement | null, // the laid powder
     down: false,
     look: '',
@@ -64,7 +65,7 @@ export function RangoliSymmetryDoodle({
     const g = f.getContext('2d')!
     const len = Math.hypot(x1 - x0, y1 - y0)
     const grains = Math.min(40, 3 + len * 0.55)
-    g.strokeStyle = g.fillStyle = c
+    g.strokeStyle = g.fillStyle = s.readColor(c)
     g.lineCap = 'round'
     const specks: number[] = []
     for (let i = 0; i < grains; i++) {
@@ -117,13 +118,14 @@ export function RangoliSymmetryDoodle({
     line(hues[3 % hues.length], 5, (u) => polar(R * 0.8, u * 0.03))
   }
 
-  const draw = ({ ctx, w, h, dt, pointer, reduced }: Frame) => {
+  const draw = ({ ctx, w, h, dt, pointer, reduced, readColor }: Frame) => {
+    s.readColor = readColor
     const top = h - height
     const cx = w / 2
     const cy = top + (height - ROW) / 2
     const fh = height - ROW
     if (w < 1) return false
-    const look = [starter, n, ...hues].join()
+    const look = [starter, n, ...hues.map(readColor)].join()
     if (s.look !== look && s.fresh) s.floor = null // nobody has drawn yet: lay the first pattern again
     s.look = look
     if (!s.floor || s.floor.width !== Math.round(w * 2) || s.floor.height !== fh * 2) {

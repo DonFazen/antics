@@ -82,12 +82,13 @@ export function HailBounceClatter({
     while (n-- > 0 && s.chips.length < 80) s.chips.push({ x, y, vx: rand(-1, 1) * power, vy: -rand(0.2, 1) * power, r: rand(0.8, 2.4) })
   }
 
-  const draw = ({ ctx, w, h, dt, pointer: p, reduced }: Frame) => {
+  const draw = ({ ctx, w, h, dt, pointer: p, reduced, readColor }: Frame) => {
     const right = w - SIDE
     if (right <= SIDE) return false
-    if (s.tint !== color || !s.ice) {
-      s.tint = color
-      s.ice = stone(color)
+    const tint = readColor(color)
+    if (s.tint !== tint || !s.ice) {
+      s.tint = tint
+      s.ice = stone(tint)
     }
     if (s.w !== w) {
       s.w = w

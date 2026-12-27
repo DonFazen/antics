@@ -70,12 +70,13 @@ export function RainStreakPane({
 
   const bead = (x: number, y: number, r: number): Drop => ({ x, y, r, v: 0, long: 1, shed: rand(8, 26), sway: rand(0, 7) })
 
-  const draw = ({ ctx, w, h, dt, pointer: p, reduced }: Frame) => {
+  const draw = ({ ctx, w, h, dt, pointer: p, reduced, readColor }: Frame) => {
     const floor = h - BELOW
     if (w < 20 || floor < 20) return false
-    if (s.tint !== color || !s.sprite) {
-      s.tint = color
-      s.sprite = lens(color)
+    const tint = readColor(color)
+    if (s.tint !== tint || !s.sprite) {
+      s.tint = tint
+      s.sprite = lens(tint)
     }
     if (s.w !== w) {
       s.w = w

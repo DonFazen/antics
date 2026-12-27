@@ -164,7 +164,7 @@ export function PookalamRingBuilder({
     if (!p.gone) p.gone = rand(0.9, 1.6)
   }
 
-  const draw = ({ ctx, w, h, dt, t, pointer, reduced }: Frame) => {
+  const draw = ({ ctx, w, h, dt, t, pointer, reduced, readColor }: Frame) => {
     if (!w) return false // hidden or not laid out yet
     const key = [Math.round(w), D, total, ringWidth, hole].join()
     if (s.key !== key) {
@@ -265,7 +265,7 @@ export function PookalamRingBuilder({
       ctx.save()
       ctx.translate(p.x, p.y)
       ctx.rotate(p.a + p.turn + (kind === 2 ? 0.75 : 0))
-      ctx.drawImage(sprite(p.c, kind), -len / 2, -len / 2, len, len)
+      ctx.drawImage(sprite(readColor(p.c), kind), -len / 2, -len / 2, len, len)
       ctx.restore()
     }
 
@@ -284,7 +284,7 @@ export function PookalamRingBuilder({
         ctx.save()
         ctx.translate(q * 5.4, -7 - row * 5 - Math.cos(q * 0.4) * 2)
         ctx.rotate(j * 2.3)
-        ctx.drawImage(sprite(hues[i], j % 2), -8, -8, 16, 16)
+        ctx.drawImage(sprite(readColor(hues[i]), j % 2), -8, -8, 16, 16)
         ctx.restore()
       }
       ctx.beginPath()

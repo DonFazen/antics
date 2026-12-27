@@ -32,7 +32,7 @@ function init() {
     ph: Math.random() * 60,
     e: 0,
     grads: [] as CanvasGradient[],
-    of: null as string[] | null,
+    of: '',
   }
 }
 
@@ -55,7 +55,7 @@ export function AuroraRibbonHeader({
   const host = useRef<HTMLDivElement | null>(null)
   const s = (useRef<ReturnType<typeof init> | null>(null).current ??= init())
 
-  const draw = ({ ctx, w, h, dt, pointer, reduced }: Frame) => {
+  const draw = ({ ctx, w, h, dt, pointer, reduced, readColor }: Frame) => {
     if (w < 2 || h < 2) return
     const { d, v } = s
     const g = headroom
@@ -64,8 +64,9 @@ export function AuroraRibbonHeader({
     const n = (s.n = Math.max(2, Math.min(COLS, Math.ceil(w / step))))
 
     /* one bottom-to-top fade per colour, in a unit box that is stretched per column */
-    if (s.of !== colors) {
-      s.of = colors
+    const of = colors.map(readColor).join()
+    if (s.of !== of) {
+      s.of = of
       s.grads = (colors.length ? colors : DEFAULTS).slice(0, 4).map((c) => {
         ctx.fillStyle = GREEN
         ctx.fillStyle = c // an unusable colour is ignored and the default stays

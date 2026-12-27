@@ -18,7 +18,7 @@ festival, a wait, an error, a win, a hidden surprise. Every antic must:
 
 | Rule | Limit |
 | --- | --- |
-| Size | ≤ 5.5 kB minified + gzipped per component, including the core it uses |
+| Size | ≤ 6 kB minified + gzipped per component, including the core it uses |
 | Dependencies | 0 besides React |
 | Assets and network | 0 image, audio or font files, 0 requests; draw everything in code |
 | Idle cost | No frames while nothing moves, the tab is hidden or it is off screen |
@@ -51,6 +51,8 @@ Import from `'../../core'`.
   and a `down` flag. **Return `false` from `draw` when nothing is moving** and
   the loop sleeps until the next pointer event, resize, or `wake()`. Under
   `frame.reduced`, draw one still frame and return `false`.
+  `ctx` understands `var(--accent)` in colours. If you paint on a second canvas
+  of your own, pass colours through `frame.readColor` first.
 - `<AnticHost canvasRef bleed>` wraps children in a `position: relative` div and
   lays a click-through canvas over them. `bleed` lets the canvas reach outside
   the element (`[top, right, bottom, left]` px). The element's box inside the

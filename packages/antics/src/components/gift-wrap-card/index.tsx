@@ -134,7 +134,7 @@ export function GiftWrapCard({
     }
   }
 
-  const draw = ({ ctx, w, h, dt, t, pointer, reduced }: Frame) => {
+  const draw = ({ ctx, w, h, dt, t, pointer, reduced, readColor }: Frame) => {
     const W = (s.w = w - AIR * 2)
     const H = (s.h = h - AIR * 2)
     const cx = W * 0.5
@@ -145,7 +145,9 @@ export function GiftWrapCard({
     if (W < 10 || H < 10) return false
 
     /* the paper is drawn once, and again when its look or size changes */
-    const key = [W, H, paperColor, printColor, pattern].join()
+    const paper = readColor(paperColor)
+    const ink = readColor(printColor)
+    const key = [W, H, paper, ink, pattern].join()
     if (key !== s.key || !s.paper || !s.holes || !s.torn) {
       const old = s.holes
       s.paper = sheet()
@@ -160,7 +162,7 @@ export function GiftWrapCard({
       s.dirty = true
       if (old) s.holes.getContext('2d')?.drawImage(old, 0, 0, W, H)
       const g = s.paper.getContext('2d')
-      if (g) print(g, W, H, paperColor, printColor, pattern)
+      if (g) print(g, W, H, paper, ink, pattern)
     }
 
     /* the hand */

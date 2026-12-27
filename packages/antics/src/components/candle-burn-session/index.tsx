@@ -76,7 +76,7 @@ export function CandleBurnSession({
   }).current
   const air = height + 58 // room for the whole glow, so it has no cut edge
 
-  const draw = ({ ctx, w, h, dt, t, pointer, reduced }: Frame) => {
+  const draw = ({ ctx, w, h, dt, t, pointer, reduced, readColor }: Frame) => {
     if (w < 2 || h < 2) return
     const beads = s.beads
     if (!s.on) {
@@ -136,7 +136,7 @@ export function CandleBurnSession({
 
     /* glow: one unit-radius gradient, scaled and placed */
     if (a > 0.02) {
-      if (!s.glow || s.glowOf !== flame) {
+      if (!s.glow || s.glowOf !== readColor(flame)) {
         ctx.fillStyle = ORANGE
         ctx.fillStyle = flame // an unusable colour is ignored and the default stays
         const c = ctx.fillStyle
@@ -146,7 +146,7 @@ export function CandleBurnSession({
         gr.addColorStop(0.35, hex + '2c')
         gr.addColorStop(1, hex + '00')
         s.glow = gr
-        s.glowOf = flame
+        s.glowOf = readColor(flame)
       }
       const r = 52 * (0.92 + 0.08 * f)
       ctx.save()

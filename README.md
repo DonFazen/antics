@@ -31,7 +31,7 @@ Snow piles up on *your* prompt box. Confetti lands on *your* buttons.
 - **It stays out of the way.** Wrapped elements keep their clicks, focus and typing.
 - **It turns up on time.** Give a component `from` and `to` dates and it appears every year, then removes itself.
 - **It respects people.** Each component has a calmer version for `prefers-reduced-motion`.
-- **It stays small.** No dependencies besides React, no image or audio files, and 5.5 kB gzipped at most per component.
+- **It stays small.** No dependencies besides React, no image or audio files, and 6 kB gzipped at most per component.
 
 <table>
 <tr>

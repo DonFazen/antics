@@ -112,13 +112,14 @@ export function PopcornKernelClick({
     if (s.list.length > HARD_CAP) s.list.shift()
   }
 
-  const draw = ({ ctx, canvas, w, h, dt, pointer, reduced }: Frame) => {
+  const draw = ({ ctx, canvas, w, h, dt, pointer, reduced, readColor }: Frame) => {
     if (w < 20 || h < 20) return false // hidden for now: keep everything where it is
     const { list } = s
-    const key = [color, butter, size].join()
+    const [corn, fat] = [color, butter].map(readColor)
+    const key = [corn, fat, size].join()
     if (key !== s.key) {
       s.key = key
-      s.art = Array.from({ length: KINDS }, (_, k) => sprite(k, size, color, butter))
+      s.art = Array.from({ length: KINDS }, (_, k) => sprite(k, size, corn, fat))
     }
     const R = size * 0.42
     const first = !s.w

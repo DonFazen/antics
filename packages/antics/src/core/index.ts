@@ -161,7 +161,8 @@ export function useAnticCanvas(draw: Draw, enabled = true): AnticCanvas {
     if (!canvas || !ctx || !enabled) return
 
     const pointer: Pointer = { x: -1e4, y: -1e4, vx: 0, vy: 0, down: false, inside: false }
-    const frame: Frame = { ctx, canvas, w: 0, h: 0, dt: 0, t: 0, pointer, reduced: prefersReducedMotion() }
+    const motion = typeof matchMedia === 'function' ? matchMedia(RM) : null
+    const frame: Frame = { ctx, canvas, w: 0, h: 0, dt: 0, t: 0, pointer, reduced: motion?.matches ?? false }
     let raf = 0
     let last = 0
     let onScreen = true
@@ -229,6 +230,11 @@ export function useAnticCanvas(draw: Draw, enabled = true): AnticCanvas {
       wake()
     }
 
+    const onMotionChange = (event: MediaQueryListEvent) => {
+      frame.reduced = event.matches
+      wake()
+    }
+
     const resize = () => {
       const r = canvas.getBoundingClientRect()
       ratio = window.devicePixelRatio
@@ -282,6 +288,7 @@ export function useAnticCanvas(draw: Draw, enabled = true): AnticCanvas {
     for (const type of events) window.addEventListener(type, onPointer, { passive: true })
     const ends = ['transitionend', 'animationend'] as const
     for (const type of ends) window.addEventListener(type, look)
+    motion?.addEventListener('change', onMotionChange)
     document.addEventListener('visibilitychange', wake)
     resize()
     if (watch) hold = 60
@@ -292,6 +299,7 @@ export function useAnticCanvas(draw: Draw, enabled = true): AnticCanvas {
       io.disconnect()
       for (const type of events) window.removeEventListener(type, onPointer)
       for (const type of ends) window.removeEventListener(type, look)
+      motion?.removeEventListener('change', onMotionChange)
       document.removeEventListener('visibilitychange', wake)
       wakeRef.current = () => {}
       ctx.clearRect(0, 0, frame.w, frame.h)

@@ -43,7 +43,11 @@ Snow piles up on *your* prompt box. Confetti lands on *your* buttons.
 
 ## Quick start
 
-The npm package, `antics-ui`, is on its way. Until then, [play with every component on the site](https://antics-ui.vercel.app/discover) or clone this repo.
+```bash
+npm install https://github.com/sumithprabhu/antics/releases/download/v0.4.0/antics-ui-0.4.0.tgz
+```
+
+That installs straight from the [GitHub release](https://github.com/sumithprabhu/antics/releases). It is coming to npm as `antics-ui`; your imports will stay the same.
 
 Wrap the element you want it to play on:
 

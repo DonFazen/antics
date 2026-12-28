@@ -2,22 +2,23 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { build } from 'esbuild'
 import { fileURLToPath } from 'node:url'
-import { isPrimaryPress } from '../src/core/press.ts'
 
 // The shared entry exports TS and TSX. Bundle it with the already installed
 // esbuild and React, so this test runs before the package build and needs no DOM.
-const { outputFiles } = await build({
-  entryPoints: [fileURLToPath(new URL('../src/core/index.ts', import.meta.url))],
-  bundle: true,
-  platform: 'node',
-  format: 'esm',
-  target: 'node24',
-  jsx: 'automatic',
-  write: false,
-})
-const { inWindow, HeightMap, clamp, lerp } = await import(
-  'data:text/javascript;base64,' + Buffer.from(outputFiles[0].contents).toString('base64')
-)
+const load = async (file) => {
+  const { outputFiles } = await build({
+    entryPoints: [fileURLToPath(new URL(`../src/core/${file}`, import.meta.url))],
+    bundle: true,
+    platform: 'node',
+    format: 'esm',
+    target: 'node22',
+    jsx: 'automatic',
+    write: false,
+  })
+  return import('data:text/javascript;base64,' + Buffer.from(outputFiles[0].contents).toString('base64'))
+}
+const { inWindow, HeightMap, clamp, lerp } = await load('index.ts')
+const { isPrimaryPress } = await load('press.ts')
 
 const date = (month, day) => new Date(2026, month - 1, day, 12)
 

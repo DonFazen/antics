@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { AnticHost, TAU, clamp, prefersReducedMotion, useAnticCanvas, useEnabled, type AnticProps, type Frame } from '../../core'
+import { isPrimaryPress } from '../../core/press'
 
 export interface GridSnakeGameProps extends AnticProps {
   /** Something containing a grid of cells: a contribution heatmap, a calendar, a seat map. */
@@ -347,6 +348,7 @@ export function GridSnakeGame({
     }
     // Touch and mouse: press on the side of the head you want to turn towards.
     const onDown = (e: PointerEvent) => {
+      if (!isPrimaryPress(e)) return
       const canvas = ref.current
       const head = s.cell[s.snake[0]]
       if (!on || !canvas || !head || !(e.target instanceof Node) || !hostRef.current?.contains(e.target)) return

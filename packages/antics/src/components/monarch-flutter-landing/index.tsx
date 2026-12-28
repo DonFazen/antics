@@ -1,5 +1,6 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react'
 import { AnticHost, TAU, clamp, rand, useAnticCanvas, useEnabled, type AnticProps, type Frame } from '../../core'
+import { isPrimaryPress } from '../../core/press'
 
 export interface MonarchFlutterLandingProps extends AnticProps {
   /** A form, a card, or any piece of page. */
@@ -192,6 +193,7 @@ export function MonarchFlutterLanding({
       wake()
     }
     const press = (e: PointerEvent) => {
+      if (!isPrimaryPress(e)) return
       const r = ref.current?.getBoundingClientRect()
       if (!r) return
       // a press on a real control is not for them

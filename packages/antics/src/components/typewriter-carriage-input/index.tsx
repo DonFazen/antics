@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent, type KeyboardEvent } from 'react'
 import { useEnabled, useReducedMotion, type AnticProps } from '../../core'
+import { isPrimaryPress } from '../../core/press'
 
 export interface TypewriterCarriageInputProps extends AnticProps {
   /** Label for the text field. Default `'Type a line'`. */
@@ -258,6 +259,7 @@ export function TypewriterCarriageInput({
                 key={ch}
                 data-key={ch}
                 onPointerDown={(e) => {
+                  if (!isPrimaryPress(e)) return
                   e.preventDefault()
                   press(lines.length || value ? ch.toLowerCase() : ch)
                 }}

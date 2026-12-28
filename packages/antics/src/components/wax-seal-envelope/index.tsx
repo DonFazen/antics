@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from 'react'
 import { clamp, rand, useEnabled, useReducedMotion, type AnticProps, inert } from '../../core'
+import { isPrimaryPress } from '../../core/press'
 
 export interface WaxSealEnvelopeProps extends AnticProps {
   /** The letter: whatever should come out of the envelope. */
@@ -133,6 +134,7 @@ export function WaxSealEnvelope({
   const tint = `color-mix(in srgb, ${paperColor} 88%, #6b4210)`
 
   const grab = (e: PointerEvent) => {
+    if (!isPrimaryPress(e)) return
     from.current = { id: e.pointerId, x: e.clientX, y: e.clientY }
     e.currentTarget.setPointerCapture(e.pointerId)
     setCrack((c) => Math.max(c, 0.22))

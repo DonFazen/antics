@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useRef, type CSSProperties, type KeyboardEvent } from 'react'
 import { useEnabled, useReducedMotion, type AnticProps } from '../../core'
+import { isPrimaryPress } from '../../core/press'
 
 export interface CounterOdometerRollProps extends AnticProps {
   /** The number to show (a non-negative whole number). Changing it rolls the wheels. */
@@ -153,7 +154,7 @@ export function CounterOdometerRoll({
             <span
               data-wheel=""
               aria-hidden="true"
-              onPointerDown={(e) => spin(e.currentTarget.firstElementChild as HTMLElement, +ch)}
+              onPointerDown={(e) => isPrimaryPress(e) && spin(e.currentTarget.firstElementChild as HTMLElement, +ch)}
               style={{
                 display: 'block',
                 height: `${CELL}em`,

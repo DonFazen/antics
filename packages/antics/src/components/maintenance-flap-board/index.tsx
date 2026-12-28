@@ -1,5 +1,6 @@
-import { useEffect, useRef, type CSSProperties, type MouseEvent, type PointerEvent } from 'react'
+import { useEffect, useMemo, useRef, type CSSProperties, type MouseEvent, type PointerEvent } from 'react'
 import { pick, prefersReducedMotion, rand, useEnabled, type AnticProps } from '../../core'
+import { splitGraphemes } from '../../core/graphemes'
 
 export interface MaintenanceFlapBoardProps extends AnticProps {
   /** What the board shows while the service is down, for example "BACK 14:30". */
@@ -74,10 +75,16 @@ export function MaintenanceFlapBoard({
   const board = useRef<HTMLButtonElement | null>(null)
   const s = useRef({ cells: [] as Cell[], ran: false, at: -1 }).current
 
-  const n = cells ?? Math.max(text.length, openText.length)
-  const word = (open ? openText : text).toUpperCase().slice(0, n)
-  // The down message reads from the left; OPEN sits in the middle.
-  const want = (open ? word.padStart((n + word.length) >> 1) : word).padEnd(n)
+  const want = useMemo(() => {
+    const down = splitGraphemes(text.toUpperCase())
+    const up = splitGraphemes(openText.toUpperCase())
+    const n = cells ?? Math.max(down.length, up.length)
+    const word = (open ? up : down).slice(0, n)
+    // The down message reads from the left; OPEN sits in the middle.
+    const offset = open ? Math.floor((n - word.length) / 2) : 0
+    return Array.from({ length: n }, (_, i) => word[i - offset] ?? ' ')
+  }, [cells, open, openText, text])
+  const n = want.length
   // The glyphs React rendered first. Later changes are flipped in by hand, so these never change.
   const first = useRef(want).current
 
@@ -191,7 +198,7 @@ export function MaintenanceFlapBoard({
         style={{ fontSize: size, '--fg': color, '--bg': background, '--go': openColor, ...style } as CSSProperties}
         data-antic=""
         data-open={open ? '' : undefined}
-        aria-label={want.trim()}
+        aria-label={want.join('').trim()}
         onClick={click}
         onPointerDown={(e) => {
           s.at = -1

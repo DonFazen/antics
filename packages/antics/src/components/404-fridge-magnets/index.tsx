@@ -1,5 +1,6 @@
 import { useEffect, useRef, type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode } from 'react'
 import { clamp, rand, useEnabled, type AnticProps } from '../../core'
+import { splitGraphemes } from '../../core/graphemes'
 
 export interface FridgeMagnets404Props extends AnticProps {
   /** The not-found message. Every letter becomes a magnet. Default "404 page not found". */
@@ -80,9 +81,9 @@ export function FridgeMagnets404({
     z: 1,
   }).current
 
-  const words = message.toUpperCase().split(/\s+/).filter(Boolean)
-  const loose = [...spares.toUpperCase()].filter((ch) => ch.trim())
-  const firstLoose = words.join('').length
+  const words = message.toUpperCase().split(/\s+/).filter(Boolean).map(splitGraphemes)
+  const loose = splitGraphemes(spares.toUpperCase()).filter((ch) => ch.trim())
+  const firstLoose = words.reduce((total, word) => total + word.length, 0)
 
   /** Put magnet `el` at an offset, kept inside the board. */
   const place = (el: HTMLElement, x: number, y: number) => {
@@ -227,7 +228,7 @@ export function FridgeMagnets404({
       <div className="antic-fm-r">
         {words.map((word, w) => (
           <span key={w} className="antic-fm-w">
-            {[...word].map(letter)}
+            {word.map(letter)}
           </span>
         ))}
       </div>

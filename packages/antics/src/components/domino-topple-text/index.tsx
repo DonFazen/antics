@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, type CSSProperties } from 'react'
 import { clamp, useEnabled, useReducedMotion, type AnticProps } from '../../core'
+import { splitGraphemes } from '../../core/graphemes'
 
 export interface DominoToppleTextProps extends AnticProps {
   /** The line of text. Kept on one line; put the component inside your own heading. */
@@ -51,7 +52,7 @@ export function DominoToppleText({
   const enabled = useEnabled(schedule)
   const reduced = useReducedMotion()
   const root = useRef<HTMLSpanElement | null>(null)
-  const chars = useMemo(() => Array.from(children), [children])
+  const chars = useMemo(() => splitGraphemes(children), [children])
 
   useEffect(() => {
     const el = root.current

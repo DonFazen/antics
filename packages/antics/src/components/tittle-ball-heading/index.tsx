@@ -1,5 +1,6 @@
 import { useEffect, useRef, type CSSProperties } from 'react'
 import { AnticHost, TAU, clamp, useAnticCanvas, useEnabled, type AnticProps, type Frame } from '../../core'
+import { splitGraphemes } from '../../core/graphemes'
 
 export interface TittleBallHeadingProps extends AnticProps {
   /** The heading. Every dot on an i or j and every full stop becomes a ball. */
@@ -52,7 +53,7 @@ const SIDE = 60
 const BELOW = 60
 const DOTLESS: Record<string, string> = { i: 'ı', j: 'ȷ' }
 /** Persian letters join, so a run of them, with their marks and joiners, is one glyph. */
-const GLYPHS = /(?:(?=\p{L})\p{Script_Extensions=Arabic}[\p{M}\u200c\u200d]*)+|./gsu
+const JOINED_RUN = /((?:(?=\p{L})\p{Script_Extensions=Arabic}[\p{M}\u200c\u200d]*)+)/u
 const hypot = Math.hypot
 
 /**
@@ -137,7 +138,8 @@ export function TittleBallHeading({
     const range = document.createRange()
     let i = 0
     const bases: number[] = []
-    for (const ch of text.match(GLYPHS) ?? []) {
+    const glyphs = text.split(JOINED_RUN).flatMap((part, index) => index % 2 ? [part] : splitGraphemes(part))
+    for (const ch of glyphs) {
       range.setStart(node, i)
       range.setEnd(node, (i += ch.length))
       const b = range.getBoundingClientRect()

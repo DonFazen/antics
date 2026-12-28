@@ -381,7 +381,7 @@ function Detail({ antic, state }: { antic: Antic; state: TasteState }) {
       {more.length > 0 && (
         <>
           <h2>Related</h2>
-          <div className="shelf-row">
+          <div className="shelf-row three">
             {more.map((a) => (
               <MiniCard key={a.slug} antic={a} />
             ))}

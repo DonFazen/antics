@@ -32,7 +32,9 @@ const BEST_NEW_YEAR = NEW_YEAR
       .filter((a): a is Antic => !!a)
       .slice(0, 6)
   : []
-const SHELF = IN_SEASON.filter((a) => !BEST_NEW_YEAR.includes(a)).slice(0, 6)
+/** Already leading the page, or not one to put in the window. */
+const NOT_HERE = ['keystroke-firework-show', 'ball-drop-countdown']
+const SHELF = IN_SEASON.filter((a) => !BEST_NEW_YEAR.includes(a) && !NOT_HERE.includes(a.slug)).slice(0, 6)
 
 /** The year being welcomed: next year in December, this one once it has begun. */
 const YEAR = String(new Date().getFullYear() + (new Date().getMonth() ? 1 : 0))
@@ -131,7 +133,7 @@ export function Landing() {
           <section className="block">
             <h2>In season now</h2>
             <p className="sub">Give a component a date window and it turns up on time each year. These are in theirs today.</p>
-            <div className="shelf-row wrap">
+            <div className="shelf-row">
               {SHELF.map((a) => (
                 <MiniCard key={a.slug} antic={a} />
               ))}
@@ -152,6 +154,7 @@ export function Landing() {
                 <p>{blurb}</p>
                 <div className="cat-items">
                   {items
+                    .filter((i) => i.slug !== 'ball-drop-countdown')
                     .slice(0, 4)
                     .map((i) => i.title)
                     .join(' · ')}

@@ -873,22 +873,27 @@ a.tag:hover {
   font-size: 15px;
 }
 .shelf-row {
-  display: flex;
-  gap: 12px;
-  overflow-x: auto;
-  padding-bottom: 10px;
-}
-.shelf-row.wrap {
   display: grid;
+  gap: 12px;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+}
+.sub + .shelf-row {
   margin-top: 26px;
-  overflow: visible;
+}
+/* always three: side by side, or one under another */
+.shelf-row.three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+@media (max-width: 1040px) {
+  .shelf-row.three {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 .mini {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  flex: 0 0 270px;
+  min-width: 0;
   background: var(--panel);
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -896,9 +901,6 @@ a.tag:hover {
   transition:
     transform 0.15s,
     border-color 0.15s;
-}
-.shelf-row.wrap .mini {
-  flex: none;
 }
 .mini:hover,
 .acard:hover {
@@ -1017,10 +1019,6 @@ a.crumb:hover {
   }
 }
 
-.shelf-row {
-  scrollbar-width: thin;
-  scrollbar-color: var(--border) transparent;
-}
 
 /* ---------- browse ---------- */
 .browse {

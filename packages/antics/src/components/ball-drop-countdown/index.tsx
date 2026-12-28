@@ -31,6 +31,10 @@ function newYear() {
   return new Date(d.getFullYear() + (d.getMonth() || d.getDate() > 1 ? 1 : 0), 0, 1)
 }
 
+/** A date with no time means midnight where the visitor is. `new Date('2027-01-01')` would be midnight in UTC. */
+const goalOf = (target?: Date | string | number) =>
+  target === undefined ? newYear() : new Date(typeof target === 'string' && /^\d{4}-\d\d-\d\d$/.test(target) ? target + 'T00:00' : target)
+
 function clock(left: number) {
   const n = Math.ceil(left)
   const two = (v: number) => String(Math.floor(v)).padStart(2, '0')
@@ -71,7 +75,7 @@ export function BallDropCountdown({
   const run = height - R * 2 - 8
   const land = (w: number, reduced: boolean) => {
     s.mode = 'lit'
-    s.year = (target === undefined ? newYear() : new Date(target)).getFullYear()
+    s.year = goalOf(target).getFullYear()
     s.p = 1
     if (!reduced) {
       for (let i = 0; i < 70; i++) {
@@ -86,7 +90,7 @@ export function BallDropCountdown({
 
   const draw = ({ ctx, canvas, w, h, dt, t, reduced }: Frame) => {
     ctx.clearRect(0, 0, w, h)
-    const goal = target === undefined ? newYear() : new Date(target)
+    const goal = goalOf(target)
     const left = (goal.getTime() - Date.now()) / 1000
     const ink = getComputedStyle(canvas).color
     // the real thing always wins over a finished rehearsal

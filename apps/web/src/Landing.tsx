@@ -1,6 +1,7 @@
+import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
-import { BallDropCountdown } from 'antics-ui/ball-drop-countdown'
-import { inWindow } from 'antics-ui/core'
+import { inWindow, prefersReducedMotion } from 'antics-ui/core'
+import { KeystrokeFireworkShow } from 'antics-ui/keystroke-firework-show'
 import { SnowPile } from 'antics-ui/snow-pile'
 import { DemoPrompt } from '../../../packages/antics/src/demo-kit'
 import { ANTICS, GROUPS, IN_SEASON, bySlug, type Antic } from './registry'
@@ -21,9 +22,9 @@ export function Composer() {
 }`
 
 /** The turn of the year takes over the home page by itself, and hands it back afterwards. */
-const COUNTDOWN = inWindow('12-27', '01-01')
+const FIREWORKS = inWindow('12-27', '01-02')
 const NEW_YEAR = inWindow('12-27', '01-04')
-const PARTY = 'popper-string-pull keystroke-firework-show cork-pop-button plate-smash-doorstep sparkler-heading-trace party-horn-tooltip'.split(' ')
+const PARTY = 'popper-string-pull cork-pop-button plate-smash-doorstep sparkler-heading-trace party-horn-tooltip confetti-lands-on-ui'.split(' ')
 const BEST_NEW_YEAR = NEW_YEAR
   ? // in January the cleaning up comes first
     [...(new Date().getMonth() ? [] : ['confetti-broom-sweep']), ...PARTY]
@@ -32,6 +33,45 @@ const BEST_NEW_YEAR = NEW_YEAR
       .slice(0, 6)
   : []
 const SHELF = IN_SEASON.filter((a) => !BEST_NEW_YEAR.includes(a)).slice(0, 6)
+
+/** The year being welcomed: next year in December, this one once it has begun. */
+const YEAR = String(new Date().getFullYear() + (new Date().getMonth() ? 1 : 0))
+
+/** Fireworks on the prompt box. They write the year by themselves until someone clicks into the box. */
+function NewYearShow() {
+  const box = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const input = box.current?.querySelector('input')
+    if (!input || prefersReducedMotion()) return
+    const timers: number[] = []
+    const at = (ms: number, run: () => void) => timers.push(window.setTimeout(run, ms))
+    const show = () => {
+      timers.length = 0
+      // the two spaces move the year to the middle of the sky
+      const keys = [' ', ' ', ...YEAR]
+      if (!document.hidden) {
+        keys.forEach((data, i) => at(i * 190, () => input.dispatchEvent(new InputEvent('input', { data, bubbles: true }))))
+        at(2500, () => input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })))
+      }
+      at(9000, show)
+    }
+    const stop = () => timers.forEach(clearTimeout)
+    at(900, show)
+    input.addEventListener('focus', stop)
+    return () => {
+      stop()
+      input.removeEventListener('focus', stop)
+    }
+  }, [])
+  return (
+    <div className="hero-demo party" ref={box}>
+      <KeystrokeFireworkShow height={230} burstSize={innerWidth < 600 ? 0.95 : 1.4} style={{ width: 520, maxWidth: '100%' }}>
+        <DemoPrompt placeholder="Type happy new year…" style={{ width: '100%' }} />
+      </KeystrokeFireworkShow>
+      <p className="hint">This is a real component. Every key you press is a firework, and Enter sets off the finale.</p>
+    </div>
+  )
+}
 
 export function Landing() {
   const { taste, flip } = useTaste()
@@ -61,13 +101,8 @@ export function Landing() {
             </span>
           </div>
 
-          {COUNTDOWN ? (
-            <div className="hero-demo party">
-              <BallDropCountdown style={{ width: 520, maxWidth: '100%' }}>
-                <DemoPrompt placeholder="What will you build next year?" style={{ width: '100%' }} />
-              </BallDropCountdown>
-              <p className="hint">This is a real component, counting down to your midnight. Drag the ball to rehearse.</p>
-            </div>
+          {FIREWORKS ? (
+            <NewYearShow />
           ) : (
             <div className="hero-demo">
               <SnowPile style={{ width: 520, maxWidth: '100%' }}>

@@ -7,7 +7,7 @@ const GIFS = 'https://raw.githubusercontent.com/sumithprabhu/antics/main/.github
 
 /** What leads the README and when, "MM-DD" both ends. The first match wins. */
 const SEASONS: [from: string, to: string, slug: string][] = [
-  ['12-27', '01-02', 'ball-drop-countdown'],
+  ['12-27', '01-02', 'keystroke-firework-show'],
   ['01-20', '02-20', 'firecracker-string-pop'],
   ['03-01', '03-31', 'holi-typing-puffs'],
   ['12-01', '02-28', 'snow-pile'],

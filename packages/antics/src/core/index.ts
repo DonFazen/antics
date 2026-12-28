@@ -290,9 +290,10 @@ export function useAnticCanvas(draw: Draw, enabled = true): AnticCanvas {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
       wake()
     }
+    // follow the finger that pressed here and no other, or drawings would jump between them
+    let finger = 0
     const onPointer = (e: PointerEvent) => {
-      // only the first finger counts, or drawings would jump between two
-      if (!e.isPrimary || (e.type === 'pointerdown' && !isPrimaryPress(e))) return
+      if (e.type === 'pointerdown' ? !isPrimaryPress(e) || (pointer.down && pointer.inside && !e.isPrimary) : e.pointerType === 'touch' && e.pointerId !== finger) return
       if (e.type === 'pointerout') {
         // the mouse left the window, or a finger was lifted
         if (!e.relatedTarget) pointer.inside = false
@@ -312,6 +313,7 @@ export function useAnticCanvas(draw: Draw, enabled = true): AnticCanvas {
       pointer.y = y
       pointer.inside = x >= 0 && y >= 0 && x <= r.width && y <= r.height
       if (e.type === 'pointerdown') {
+        finger = e.pointerId
         pointer.down = unseen = true
         lifted = false
       } else if (e.type !== 'pointermove') {

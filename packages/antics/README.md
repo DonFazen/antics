@@ -35,9 +35,9 @@ Snow piles up on *your* prompt box. Confetti lands on *your* buttons.
 
 <table>
 <tr>
-<td width="33%" align="center"><a href="https://antics-ui.vercel.app/api/pick?slot=day&go=1"><img src="https://antics-ui.vercel.app/api/pick?slot=day" alt="Today demo"></a><br><b>Today</b><br><sub>a new one every day</sub></td>
-<td width="33%" align="center"><a href="https://antics-ui.vercel.app/api/pick?slot=week&go=1"><img src="https://antics-ui.vercel.app/api/pick?slot=week" alt="This week demo"></a><br><b>This week</b><br><sub>changes on Monday</sub></td>
-<td width="33%" align="center"><a href="https://antics-ui.vercel.app/api/pick?slot=month&go=1"><img src="https://antics-ui.vercel.app/api/pick?slot=month" alt="This month demo"></a><br><b>This month</b><br><sub>one for the whole month</sub></td>
+<td width="33%" align="center"><a href="https://antics-ui.vercel.app/api/pick?slot=day&go=1"><img src="https://antics-ui.vercel.app/api/pick?slot=day" alt="A component being played with. Click to try it"></a></td>
+<td width="33%" align="center"><a href="https://antics-ui.vercel.app/api/pick?slot=week&go=1"><img src="https://antics-ui.vercel.app/api/pick?slot=week" alt="A component being played with. Click to try it"></a></td>
+<td width="33%" align="center"><a href="https://antics-ui.vercel.app/api/pick?slot=month&go=1"><img src="https://antics-ui.vercel.app/api/pick?slot=month" alt="A component being played with. Click to try it"></a></td>
 </tr>
 </table>
 

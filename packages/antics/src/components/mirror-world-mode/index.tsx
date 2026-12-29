@@ -4,7 +4,7 @@ import { useEnabled, useReducedMotion, type AnticProps } from '../../core'
 export interface MirrorWorldModeProps extends AnticProps {
   /** The area that flips. Clicks still land on the right controls. */
   children: ReactNode
-  /** Step through the mirror without typing (for a settings toggle or a demo button). */
+  /** Step through the mirror without typing (for a settings toggle or a demo button). When set, your app decides: update it in `onOpenChange`. */
   open?: boolean
   /** The mirror switched itself (word typed, Escape). */
   onOpenChange?: (open: boolean) => void
@@ -48,7 +48,8 @@ export function MirrorWorldMode({
 }: MirrorWorldModeProps) {
   const enabled = useEnabled(schedule)
   const reduced = useReducedMotion()
-  const [on, setOn] = useState(false)
+  const [own, setOn] = useState(false)
+  const on = open ?? own // the app decides when it passes `open`
   const host = useRef<HTMLDivElement | null>(null)
   const glass = useRef<HTMLDivElement | null>(null)
   const flip = useRef<Animation | null>(null)
@@ -61,10 +62,6 @@ export function MirrorWorldMode({
     setOn(next)
     change.current?.(next)
   }
-
-  useEffect(() => {
-    if (open !== undefined) setOn(open)
-  }, [open])
 
   // The secret: the name, typed backwards. Escape steps back.
   useEffect(() => {

@@ -6,7 +6,7 @@ export interface CheatCodeHudProps extends AnticProps {
   children: ReactNode
   /** Keys to press, as `KeyboardEvent.key` values. Default: up up down down left right left right b a. */
   sequence?: readonly string[]
-  /** Show the HUD without the code (for a settings toggle or a demo button). */
+  /** Show the HUD without the code (for a settings toggle or a demo button). When set, your app decides: update it in `onOpenChange`. */
   open?: boolean
   /** The HUD opened or closed itself (code entered, Escape pressed). */
   onOpenChange?: (open: boolean) => void
@@ -87,7 +87,8 @@ export function CheatCodeHud({
   ...schedule
 }: CheatCodeHudProps) {
   const enabled = useEnabled(schedule)
-  const [on, setOn] = useState(false)
+  const [own, setOn] = useState(false)
+  const on = open ?? own // the app decides when it passes `open`
   const hostRef = useRef<HTMLDivElement | null>(null)
   const cb = useRef({ onOpenChange, onUnlock, onScore })
   cb.current = { onOpenChange, onUnlock, onScore }
@@ -235,10 +236,6 @@ export function CheatCodeHud({
     cb.current.onOpenChange?.(next)
     if (unlocked) cb.current.onUnlock?.()
   }
-
-  useEffect(() => {
-    if (open !== undefined) setOn(open)
-  }, [open])
 
   // High score survives closing the HUD (and reloads, with a storage key).
   useEffect(() => {

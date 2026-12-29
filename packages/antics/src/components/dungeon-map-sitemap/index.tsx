@@ -6,7 +6,7 @@ export interface DungeonMapSitemapProps extends AnticProps {
   children: ReactNode
   /** Your pages, up to six. The first one is where the explorer starts. */
   rooms: readonly { id: string; label: string }[]
-  /** Open the map without the secret word (for a menu item or a demo button). */
+  /** Open the map without the secret word (for a menu item or a demo button). When set, your app decides: update it in `onOpenChange`. */
   open?: boolean
   /** The map opened or closed itself (word typed, Escape, the ESC button). */
   onOpenChange?: (open: boolean) => void
@@ -110,7 +110,8 @@ export function DungeonMapSitemap({
 }: DungeonMapSitemapProps) {
   const enabled = useEnabled(schedule)
   const reduced = useReducedMotion()
-  const [on, setOn] = useState(false)
+  const [own, setOn] = useState(false)
+  const on = open ?? own // the app decides when it passes `open`
   const [shown, setShown] = useState(false) // stays mounted while fading out
   const [msg, setMsg] = useState(HELLO)
   const [, setTick] = useState(0)
@@ -200,10 +201,6 @@ export function DungeonMapSitemap({
     }
     walk(t)
   }
-
-  useEffect(() => {
-    if (open !== undefined) setOn(open)
-  }, [open])
 
   useEffect(() => {
     if (!storageKey) return

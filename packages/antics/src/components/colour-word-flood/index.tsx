@@ -4,7 +4,7 @@ import { useEnabled, useReducedMotion, type AnticProps } from '../../core'
 export interface ColourWordFloodProps extends AnticProps {
   /** The area that gets repainted. Its accent colour must come from a CSS variable. */
   children: ReactNode
-  /** Paint with `paint` without typing anything (for a demo button). `false` washes it back. */
+  /** Paint with `paint` without typing anything (for a demo button). `false` washes it back. When set, your app decides: update it in `onOpenChange`. */
   open?: boolean
   /** The area was painted (a colour word was typed) or washed back (reset word, Escape, the chip). */
   onOpenChange?: (open: boolean) => void
@@ -75,7 +75,9 @@ export function ColourWordFlood({
 }: ColourWordFloodProps) {
   const enabled = useEnabled(schedule)
   const reduced = useReducedMotion()
-  const [ink, setInk] = useState<string | null>(null)
+  const [own, setInk] = useState<string | null>(null)
+  // the app decides when it passes `open`; a colour that was typed wins over `paint`
+  const ink = open === undefined ? own : open ? (own ?? paint) : null
   const [wave, setWave] = useState<Wave | null>(null)
   const host = useRef<HTMLDivElement | null>(null)
   const pointer = useRef<[number, number] | null>(null) // last pointer position, client px
@@ -89,14 +91,13 @@ export function ColourWordFlood({
     if (next === ink) return
     // The chip is about to disappear: hand focus back first.
     if (!next && host.current?.querySelector('[data-flood-chip]') === document.activeElement) (before.current as HTMLElement | null)?.focus?.()
-    setInk(next)
+    if (next || open === undefined) setInk(next)
     if (!next !== !ink) change.current?.(!!next)
   }
 
   useEffect(() => {
-    // a colour that was typed stays; `paint` is only for switching on from clean
-    if (open !== undefined) setInk((cur) => (open ? (cur ?? paint) : null))
-  }, [open, paint])
+    if (open === false) setInk(null) // the next time starts from `paint` again
+  }, [open])
 
   // Remember where the cursor is, so the paint starts there.
   useEffect(() => {

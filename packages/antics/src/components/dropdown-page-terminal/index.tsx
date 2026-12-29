@@ -4,7 +4,7 @@ import { clamp, useEnabled, useReducedMotion, type AnticProps, inert } from '../
 export interface DropdownPageTerminalProps extends AnticProps {
   /** The page. Its sections, text and buttons are what the commands work on. */
   children: ReactNode
-  /** Drop it down (or roll it up) from code. */
+  /** Drop it down (or roll it up) from code. When set, your app decides: update it in `onOpenChange`. */
   open?: boolean
   /** It was opened or closed. */
   onOpenChange?: (open: boolean) => void
@@ -60,7 +60,10 @@ export function DropdownPageTerminal({
 }: DropdownPageTerminalProps) {
   const enabled = useEnabled(schedule)
   const reduced = useReducedMotion()
-  const [on, setOn] = useState(false)
+  const [own, setOn] = useState(false)
+  const on = open ?? own // the app decides when it passes `open`
+  const change = useRef(onOpenChange)
+  change.current = onOpenChange
   const [lines, setLines] = useState<Line[]>([])
   const [names, setNames] = useState<string[]>([])
   const [text, setText] = useState('')
@@ -74,12 +77,8 @@ export function DropdownPageTerminal({
 
   const toggle = (next: boolean) => {
     setOn(next)
-    onOpenChange?.(next)
+    change.current?.(next)
   }
-  useEffect(() => {
-    if (open !== undefined) setOn(open)
-  }, [open])
-
   /** Sections by name: `data-section`, then `id`, then the first heading. */
   const sections = () => {
     const found = new Map<string, HTMLElement>()

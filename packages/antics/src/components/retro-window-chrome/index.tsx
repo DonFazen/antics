@@ -4,7 +4,7 @@ import { clamp, useEnabled, useReducedMotion, type AnticProps } from '../../core
 export interface RetroWindowChromeProps extends AnticProps {
   /** Each child becomes a window. Its title comes from the first heading inside it. */
   children: ReactNode
-  /** Switch it on without the secret word. */
+  /** Switch it on without the secret word. When set, your app decides: update it in `onOpenChange`. */
   open?: boolean
   /** It switched itself (word typed, Escape, shut down). */
   onOpenChange?: (open: boolean) => void
@@ -72,7 +72,10 @@ export function RetroWindowChrome({
 }: RetroWindowChromeProps) {
   const enabled = useEnabled(schedule)
   const reduced = useReducedMotion()
-  const [on, setOn] = useState(false)
+  const [own, setOn] = useState(false)
+  const on = open ?? own // the app decides when it passes `open`
+  const changed = useRef(onOpenChange)
+  changed.current = onOpenChange
   const [wins, setWins] = useState<Win[]>([])
   const [height, setHeight] = useState(0)
   const [menu, setMenu] = useState(false)
@@ -85,11 +88,8 @@ export function RetroWindowChrome({
   const toggle = (next: boolean) => {
     setOn(next)
     setMenu(false)
-    onOpenChange?.(next)
+    changed.current?.(next)
   }
-  useEffect(() => {
-    if (open !== undefined) setOn(open)
-  }, [open])
   useEffect(() => {
     if (!enabled) return
     let typed = ''

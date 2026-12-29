@@ -7,7 +7,7 @@ export interface GridSnakeGameProps extends AnticProps {
   children: ReactNode
   /** Selector for the cells. They only need to line up in rows and columns. Default `'[data-cell]'`. */
   cells?: string
-  /** Start the game without the secret word (for a menu item or a demo button). */
+  /** Start the game without the secret word (for a menu item or a demo button). When set, your app decides: update it in `onOpenChange`. */
   open?: boolean
   /** The game started or ended itself (word typed, Escape). */
   onOpenChange?: (open: boolean) => void
@@ -76,7 +76,8 @@ export function GridSnakeGame({
   ...schedule
 }: GridSnakeGameProps) {
   const enabled = useEnabled(schedule)
-  const [on, setOn] = useState(false)
+  const [own, setOn] = useState(false)
+  const on = open ?? own // the app decides when it passes `open`
   const hostRef = useRef<HTMLDivElement | null>(null)
   const cb = useRef({ onOpenChange, onScore, onGameOver })
   cb.current = { onOpenChange, onScore, onGameOver }
@@ -304,10 +305,6 @@ export function GridSnakeGame({
     }
     wake()
   }
-
-  useEffect(() => {
-    if (open !== undefined) setOn(open)
-  }, [open])
 
   useEffect(() => {
     if (!storageKey) return

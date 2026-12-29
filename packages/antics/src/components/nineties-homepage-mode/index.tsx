@@ -4,7 +4,7 @@ import { useEnabled, useReducedMotion, type AnticProps } from '../../core'
 export interface NinetiesHomepageModeProps extends AnticProps {
   /** The content that gets the old-homepage treatment. Links and forms keep working. */
   children: ReactNode
-  /** Switch the mode on without finding the hidden switch (for a demo button). */
+  /** Switch the mode on without finding the hidden switch (for a demo button). When set, your app decides: update it in `onOpenChange`. */
   open?: boolean
   /** The mode switched itself (hidden switch pressed, Escape). */
   onOpenChange?: (open: boolean) => void
@@ -78,7 +78,8 @@ export function NinetiesHomepageMode({
 }: NinetiesHomepageModeProps) {
   const enabled = useEnabled(schedule)
   const reduced = useReducedMotion()
-  const [on, setOn] = useState(false)
+  const [own, setOn] = useState(false)
+  const on = open ?? own // the app decides when it passes `open`
   const [hits, setHits] = useState(0)
   const foot = useRef<HTMLDivElement | null>(null)
   const sw = useRef<HTMLButtonElement | null>(null)
@@ -92,10 +93,6 @@ export function NinetiesHomepageMode({
     setOn(next)
     change.current?.(next)
   }
-
-  useEffect(() => {
-    if (open !== undefined) setOn(open)
-  }, [open])
 
   useEffect(() => {
     if (!live) return

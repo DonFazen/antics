@@ -10,7 +10,7 @@ export interface DeskPlantGrowthProps extends AnticProps {
   maxLeaves?: number
   /** The plant droops (it never dies) until someone waters it. Set after a long absence. */
   thirsty?: boolean
-  /** `false` puts the plant away, leaving a small pot. Leave undefined to let the user decide. */
+  /** `false` puts the plant away, leaving a small pot. Leave undefined to let the user decide. When set, your app decides: update it in `onOpenChange`. */
   open?: boolean
   /** The user put the plant away or brought it back (pot clicked, Escape). */
   onOpenChange?: (open: boolean) => void
@@ -71,7 +71,8 @@ export function DeskPlantGrowth({
   ...schedule
 }: DeskPlantGrowthProps) {
   const enabled = useEnabled(schedule)
-  const [out, setOut] = useState(true)
+  const [own, setOut] = useState(true)
+  const out = open ?? own // the app decides when it passes `open`
   const k = size
   const max = clamp(Math.round(maxLeaves), 1, 16)
   const top = Math.round((30 + max * 5.2 + 36) * k) // canvas reach above the element
@@ -252,10 +253,6 @@ export function DeskPlantGrowth({
   }
 
   const { ref, wake } = useAnticCanvas(draw, enabled)
-
-  useEffect(() => {
-    if (open !== undefined) setOut(open)
-  }, [open])
 
   useEffect(() => {
     if (!storageKey || open !== undefined) return

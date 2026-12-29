@@ -10,7 +10,7 @@ export interface HiddenItemHuntProps extends AnticProps {
   targets?: string
   /** Changes where things hide. The same seed and page give the same spots. Default 1. */
   seed?: number
-  /** `false` puts the hunt away (items and counter). Leave undefined to start it straight away. */
+  /** `false` puts the hunt away (items and counter). Leave undefined to start it straight away. When set, your app decides: update it in `onOpenChange`. */
   open?: boolean
   /** The hunt was put away from its counter chip or with Escape. */
   onOpenChange?: (open: boolean) => void
@@ -77,7 +77,8 @@ export function HiddenItemHunt({
   ...schedule
 }: HiddenItemHuntProps) {
   const enabled = useEnabled(schedule)
-  const [on, setOn] = useState(true)
+  const [own, setOn] = useState(true)
+  const on = open ?? own // the app decides when it passes `open`
   const [round, setRound] = useState(0)
   const [spots, setSpots] = useState<{ x: number; y: number }[]>([])
   const [found, setFound] = useState<number[]>([])
@@ -107,10 +108,6 @@ export function HiddenItemHunt({
       /* storage blocked: keep it in memory */
     }
   }
-
-  useEffect(() => {
-    if (open !== undefined) setOn(open)
-  }, [open])
 
   useEffect(() => {
     if (!storageKey) return

@@ -4,7 +4,7 @@ import { TAU, useEnabled, useReducedMotion, type AnticProps } from '../../core'
 export interface CrtScanlineModeProps extends AnticProps {
   /** The area that becomes the screen. It stays fully usable. */
   children: ReactNode
-  /** Switch the mode on without the secret word (for a settings toggle or a demo button). */
+  /** Switch the mode on without the secret word (for a settings toggle or a demo button). When set, your app decides: update it in `onOpenChange`. */
   open?: boolean
   /** The mode switched itself (word typed, Escape, the OFF button). */
   onOpenChange?: (open: boolean) => void
@@ -63,7 +63,8 @@ export function CrtScanlineMode({
 }: CrtScanlineModeProps) {
   const enabled = useEnabled(schedule)
   const reduced = useReducedMotion()
-  const [on, setOn] = useState(false)
+  const [own, setOn] = useState(false)
+  const on = open ?? own // the app decides when it passes `open`
   const [shown, setShown] = useState(false) // glass stays mounted while powering down
   const host = useRef<HTMLDivElement | null>(null)
   const glass = useRef<HTMLDivElement | null>(null)
@@ -79,10 +80,6 @@ export function CrtScanlineMode({
     setOn(next)
     change.current?.(next)
   }
-
-  useEffect(() => {
-    if (open !== undefined) setOn(open)
-  }, [open])
 
   useEffect(() => {
     if (live) {

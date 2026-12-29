@@ -4,7 +4,7 @@ import { AnticHost, TAU, clamp, lerp, rand, useAnticCanvas, useEnabled, type Ant
 export interface PaperCrumplePageProps extends AnticProps {
   /** What turns into paper. */
   children: ReactNode
-  /** Switch it on without the secret word. */
+  /** Switch it on without the secret word. When set, your app decides: update it in `onOpenChange`. */
   open?: boolean
   /** It switched itself (word typed, Escape). */
   onOpenChange?: (open: boolean) => void
@@ -59,7 +59,10 @@ export function PaperCrumplePage({
   ...schedule
 }: PaperCrumplePageProps) {
   const enabled = useEnabled(schedule)
-  const [on, setOn] = useState(false)
+  const [own, setOn] = useState(false)
+  const on = open ?? own // the app decides when it passes `open`
+  const change = useRef(onOpenChange)
+  change.current = onOpenChange
   const live = enabled && on
   const sheet = useRef<HTMLDivElement | null>(null)
   const s = useRef({
@@ -86,11 +89,8 @@ export function PaperCrumplePage({
 
   const toggle = (next: boolean) => {
     setOn(next)
-    onOpenChange?.(next)
+    change.current?.(next)
   }
-  useEffect(() => {
-    if (open !== undefined) setOn(open)
-  }, [open])
   useEffect(() => {
     if (!enabled) return
     let typed = ''

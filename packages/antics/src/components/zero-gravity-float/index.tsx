@@ -4,7 +4,7 @@ import { clamp, prefersReducedMotion, rand, useEnabled, type AnticProps } from '
 export interface ZeroGravityFloatProps extends AnticProps {
   /** The area that loses gravity. Things bounce off its edges. */
   children: ReactNode
-  /** Switch it on without the secret word. */
+  /** Switch it on without the secret word. When set, your app decides: update it in `onOpenChange`. */
   open?: boolean
   /** It switched itself (word typed, Escape, Dock pressed). */
   onOpenChange?: (open: boolean) => void
@@ -66,7 +66,8 @@ export function ZeroGravityFloat({
   ...schedule
 }: ZeroGravityFloatProps) {
   const enabled = useEnabled(schedule)
-  const [on, setOn] = useState(false)
+  const [own, setOn] = useState(false)
+  const on = open ?? own // the app decides when it passes `open`
   const host = useRef<HTMLDivElement | null>(null)
   const field = useRef<HTMLDivElement | null>(null)
   const live = enabled && on
@@ -78,10 +79,6 @@ export function ZeroGravityFloat({
     setOn(next)
     opts.current.onOpenChange?.(next)
   }
-  useEffect(() => {
-    if (open !== undefined) setOn(open)
-  }, [open])
-
   useEffect(() => {
     if (!enabled) return
     let typed = ''

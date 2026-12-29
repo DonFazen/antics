@@ -4,7 +4,7 @@ import { AnticHost, clamp, rand, useAnticCanvas, useEnabled, type AnticProps, ty
 export interface TapeTrackingModeProps extends AnticProps {
   /** What is on the tape. It stays fully usable. */
   children: ReactNode
-  /** Push the tape in (or eject it) from code. */
+  /** Push the tape in (or eject it) from code. When set, your app decides: update it in `onOpenChange`. */
   open?: boolean
   /** The tape went in or came out. */
   onOpenChange?: (open: boolean) => void
@@ -51,7 +51,10 @@ export function TapeTrackingMode({
   ...schedule
 }: TapeTrackingModeProps) {
   const enabled = useEnabled(schedule)
-  const [on, setOn] = useState(false)
+  const [own, setOn] = useState(false)
+  const on = open ?? own // the app decides when it passes `open`
+  const change = useRef(onOpenChange)
+  change.current = onOpenChange
   const [mode, setMode] = useState<Mode>('play')
   const [dial, setDial] = useState(12)
   const live = enabled && on
@@ -65,11 +68,8 @@ export function TapeTrackingMode({
 
   const toggle = (next: boolean) => {
     setOn(next)
-    onOpenChange?.(next)
+    change.current?.(next)
   }
-  useEffect(() => {
-    if (open !== undefined) setOn(open)
-  }, [open])
   useEffect(() => {
     if (!on) return
     // every tape sits a little differently

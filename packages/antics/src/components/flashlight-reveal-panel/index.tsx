@@ -1,5 +1,6 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react'
 import { useEnabled, useReducedMotion, type AnticProps } from '../../core'
+import { isPrimaryPress } from '../../core/press'
 
 export interface FlashlightRevealPanelProps extends AnticProps {
   /** The content kept in the dark. It stays in the page, clickable and readable by screen readers. */
@@ -109,7 +110,7 @@ export function FlashlightRevealPanel({
     }
     const onDown = (e: PointerEvent) => {
       onMove(e)
-      if (!reduced) pulse = PULSE
+      if (!reduced && isPrimaryPress(e)) pulse = PULSE
     }
     const onKeys = () => {
       const t = document.activeElement

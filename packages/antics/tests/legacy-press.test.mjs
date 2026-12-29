@@ -1,6 +1,16 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { isPrimaryPress } from '../src/core/press.ts'
+import { build } from 'esbuild'
+import { fileURLToPath } from 'node:url'
+
+// Bundled first, so this also runs on Node versions that can't import TypeScript.
+const { outputFiles } = await build({
+  entryPoints: [fileURLToPath(new URL('../src/core/press.ts', import.meta.url))],
+  bundle: true,
+  format: 'esm',
+  write: false,
+})
+const { isPrimaryPress } = await import('data:text/javascript;base64,' + Buffer.from(outputFiles[0].contents).toString('base64'))
 
 test('macOS Control-mousedown is not a primary press even without pointerType', (t) => {
   t.mock.getter(navigator, 'platform', () => 'MacIntel')

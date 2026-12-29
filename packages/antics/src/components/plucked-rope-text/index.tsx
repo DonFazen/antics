@@ -47,12 +47,15 @@ export function PluckedRopeText({
   const enabled = useEnabled(schedule)
   const reduced = useReducedMotion()
   const root = useRef<HTMLSpanElement | null>(null)
-  const chars = useMemo(() => splitGraphemes(children), [children])
+  // words and the spaces between them: each word runs in its own direction
+  const words = useMemo(() => children.split(/(\s+)/).map(splitGraphemes), [children])
 
   useEffect(() => {
     const el = root.current
     if (!el || !enabled || reduced) return
-    const letters = Array.from(el.querySelectorAll<HTMLElement>('[data-l]')).slice(0, MAX_LETTERS)
+    const letters = Array.from(el.querySelectorAll<HTMLElement>('[data-l]'))
+      .slice(0, MAX_LETTERS)
+      .sort((a, b) => a.offsetLeft - b.offsetLeft) // as seen, from the left
     const n = letters.length
     if (!n) return
     const y = new Float32Array(n) // px below the line
@@ -229,15 +232,20 @@ export function PluckedRopeText({
   return (
     <span
       ref={root}
+      dir="auto"
       className={className}
       style={{ position: 'relative', display: 'inline-block', whiteSpace: 'nowrap', ...style }}
       data-antic=""
     >
       <span style={SR_ONLY}>{children}</span>
       <span aria-hidden="true">
-        {chars.map((c, i) => (
-          <span key={i} data-l="" style={LETTER}>
-            {c}
+        {words.map((word, w) => (
+          <span key={w} dir="auto">
+            {word.map((c, i) => (
+              <span key={i} data-l="" style={LETTER}>
+                {c}
+              </span>
+            ))}
           </span>
         ))}
       </span>

@@ -85,9 +85,7 @@ export function onNewDay(sync: () => void): () => void {
     sync()
     clearTimeout(timer)
     // Local midnight can be more or less than 24 hours away.
-    const now = new Date()
-    const time = now.getTime()
-    timer = window.setTimeout(run, now.setHours(24, 0, 0, 0) - time)
+    timer = window.setTimeout(run, new Date().setHours(24, 0, 0, 0) - Date.now())
   }
   const onVisibility = () => {
     if (!document.hidden) run()

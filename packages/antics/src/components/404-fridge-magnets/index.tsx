@@ -232,7 +232,7 @@ export function FridgeMagnets404({
           </span>
         ))}
       </div>
-      {loose.length > 0 && <div className="antic-fm-r">{loose.map(letter)}</div>}
+      {loose.length > 0 && <div className="antic-fm-r" dir="auto">{loose.map(letter)}</div>}
       <div className="antic-fm-r">
         <a className="antic-fm-m antic-fm-h" href={href} data-m={count++} draggable={false} style={{ animationDelay: `${count * 22}ms` }}>
           {homeLabel}

@@ -101,8 +101,10 @@ export function DandelionBlowSeeds({
         const span = right - SIDE
         s.plants = [grow(SIDE + span * 0.3, 1, 1), grow(SIDE + span * 0.16, 1, 0.68), grow(SIDE + span * 0.44, 0.55, 0.6)]
       }
+      // each keeps its share of the edge, so they stay spread out when the card gets wider
+      const k = s.w ? (right - SIDE) / (s.w - SIDE * 2) : 1
       s.w = w
-      for (const q of s.plants) q.x = clamp(q.x, SIDE + 8, right - 8)
+      for (const q of s.plants) q.x = clamp(SIDE + (q.x - SIDE) * k, SIDE + 8, right - 8)
     }
     s.plants.length = min(s.plants.length, maxPlants)
 

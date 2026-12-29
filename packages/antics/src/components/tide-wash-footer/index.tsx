@@ -89,8 +89,9 @@ export function TideWashFooter({
       s.marks = document.createElement('canvas')
       s.marks.width = w
       s.marks.height = height
+      // the shells keep their share of the beach
+      for (const o of s.list) [o.x, o.y] = [clamp((o.x * w) / s.w, 20, w - 20), min(o.y, height * 0.7)]
       s.w = w
-      for (const o of s.list) [o.x, o.y] = [clamp(o.x, 20, w - 20), min(o.y, height * 0.7)]
       // someone has already drawn a heart
       const m = s.marks.getContext('2d')!
       const k = height * 0.15

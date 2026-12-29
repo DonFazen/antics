@@ -93,6 +93,7 @@ export function EggRollSlope({
     lx: -1e4,
     ly: 0,
     kick: 0,
+    w: 0,
   }).current
   const A = size / 2 // half the length
   const B = size * 0.385 // half the width
@@ -104,7 +105,8 @@ export function EggRollSlope({
 
   const hatch = (e: Egg, x = e.x) => {
     const c = shellColor(e.look)
-    for (const half of [1, 2]) s.bits.push({ x, y: e.y, vx: (half === 1 ? -1 : 1) * rand(90, 190), vy: -rand(230, 330), a: e.a, va: half === 1 ? -6 : 6, color: c, half })
+    // half 1 goes left, half 2 goes right
+    for (const half of [1, 2]) s.bits.push({ x, y: e.y, vx: (half * 2 - 3) * rand(90, 190), vy: rand(-330, -230), a: e.a, va: half * 12 - 18, color: c, half })
     for (let i = 0; i < 14; i++) s.bits.push({ x, y: e.y, vx: rand(-170, 170), vy: rand(-260, 0), a: 0, va: 0, color: i % 2 ? c : chickColor, half: rand(0.3, 0.8) })
     s.bits = s.bits.slice(-90)
     if (s.chicks.length < 6) s.chicks.push({ x, y: e.y, vy: -330, age: 0, dir: Math.random() < 0.5 ? -1 : 1 })
@@ -140,6 +142,9 @@ export function EggRollSlope({
       s.eggs.push(e)
     }
     s.eggs.length = count
+    // a new width: keep them spread out, and let them settle again
+    const grew = w / (s.w || w)
+    s.w = w
 
     const px = pointer.x
     const py = pointer.y
@@ -180,7 +185,8 @@ export function EggRollSlope({
         e.still = 0
         return
       }
-      if (s.kick) {
+      if (s.kick || grew !== 1) {
+        e.x *= grew
         e.vx += s.kick * rand(0.7, 1.2)
         e.still = 0
       }
@@ -252,16 +258,13 @@ export function EggRollSlope({
     s.lx = px
     s.ly = py
     // eggs do not pass through each other
-    for (let i = 0; i < s.eggs.length; i++) {
-      for (let j = i + 1; j < s.eggs.length; j++) {
-        const a = s.eggs[i]
-        const b = s.eggs[j]
+    for (const [i, a] of s.eggs.entries()) {
+      for (const b of s.eggs.slice(i + 1)) {
         const dx = b.x - a.x
         const dy = b.y - a.y
         const d = hypot(dx, dy) || 1
-        if (a.wait > 0 || b.wait > 0 || d > size * 0.86) continue
-        const lap = (size * 0.86 - d) / 2
-        if (lap < 0.3) continue
+        const lap = (size * 0.86 - d) / 2 // below 0 when they are apart
+        if (a.wait > 0 || b.wait > 0 || lap < 0.3) continue
         a.x -= (dx / d) * lap
         b.x += (dx / d) * lap
         const v = a.vx

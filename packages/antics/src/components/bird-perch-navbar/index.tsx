@@ -71,7 +71,7 @@ export function BirdPerchNavbar({
   ...schedule
 }: BirdPerchNavbarProps) {
   const enabled = useEnabled(schedule)
-  const s = useRef({ birds: [] as Bird[], crumbs: [] as Crumb[], wasDown: false }).current
+  const s = useRef({ birds: [] as Bird[], crumbs: [] as Crumb[], wasDown: false, span: 0 }).current
 
   const draw = ({ ctx, w, h, dt, t, pointer, reduced }: Frame) => {
     if (w < 2 || h < 2) return
@@ -85,6 +85,18 @@ export function BirdPerchNavbar({
       birds.push({ x: lo + ((hi - lo) * (i + 0.5 + rand(-0.3, 0.3))) / n, y: g, x0: 0, y0: 0, tx: 0, vx: 0, vy: 0, dir: i & 1 ? 1 : -1, st: 0, tm: rand(0.4, 2.5), k: 0, pk: 0 })
     }
     birds.length = n
+    // a new width: everyone keeps their share of the edge
+    const span = hi - lo
+    if (s.span !== span) {
+      const move = (x: number) => (s.span ? lo + ((x - lo) * span) / s.span : x)
+      for (const b of birds) {
+        b.x = move(b.x)
+        b.x0 = move(b.x0)
+        b.tx = move(b.tx)
+      }
+      for (const c of crumbs) c.x = move(c.x)
+      s.span = span
+    }
     const reach = 17 * size // how far ahead of its feet the beak touches down
     /** Is there another bird perched where this one wants to stand? */
     const taken = (b: Bird, x: number) => birds.some((o) => o !== b && o.st !== 2 && o.st !== 3 && Math.abs((o.st ? o.tx : o.x) - x) < 22 * size)

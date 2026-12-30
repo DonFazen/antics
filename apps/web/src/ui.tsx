@@ -245,28 +245,66 @@ export function Code({ code, plain }: { code: string; plain?: boolean }) {
 
 /* ---------- live preview ---------- */
 
-class Boundary extends Component<{ children: ReactNode }, { error: Error | null }> {
+/** True when the site was updated after this tab was opened: the file names it knows are gone by then. */
+async function outdated() {
+  const entry = document.querySelector('script[type=module][src]')?.getAttribute('src')
+  const page = await fetch('/', { cache: 'no-store' }).then((r) => (r.ok ? r.text() : ''), () => '')
+  return !!entry && page.includes('id="root"') && !page.includes(entry)
+}
+
+class LoadError extends Error {}
+
+/** Fetches a demo. A dropped connection gets two more tries, and a tab from before an update reloads itself. */
+async function fetchDemo(load: NonNullable<Antic['loadDemo']>) {
+  for (let tries = 0; ; tries++) {
+    try {
+      return await load()
+    } catch {
+      if (await outdated()) {
+        location.reload()
+        return new Promise<never>(() => {})
+      }
+      if (tries === 2) throw new LoadError()
+      await new Promise((done) => setTimeout(done, 700 * (tries + 1)))
+    }
+  }
+}
+
+class Boundary extends Component<{ children: ReactNode; onRetry: () => void }, { error: Error | null }> {
   state = { error: null as Error | null }
   static getDerivedStateFromError(error: Error) {
     return { error }
   }
   render() {
-    if (this.state.error) {
+    const { error } = this.state
+    if (!error) return this.props.children
+    if (error instanceof LoadError) {
       return (
         <div className="preview-msg">
-          This preview crashed: <code>{this.state.error.message}</code>
+          <p>This preview did not load. Check your connection.</p>
+          <button type="button" className="copy" onClick={this.props.onRetry}>
+            Try again
+          </button>
         </div>
       )
     }
-    return this.props.children
+    return (
+      <div className="preview-msg">
+        This preview crashed: <code>{error.message}</code>
+      </div>
+    )
   }
 }
 
 function LiveDemo({ antic, run = 0 }: { antic: Antic; run?: number }) {
-  const Demo = useMemo(() => (antic.loadDemo ? lazy(antic.loadDemo) : null), [antic])
+  const [tries, setTries] = useState(0)
+  const Demo = useMemo(() => {
+    const load = antic.loadDemo
+    return load ? lazy(() => fetchDemo(load)) : null
+  }, [antic, tries])
   if (!Demo) return <div className="preview-msg">No demo yet.</div>
   return (
-    <Boundary key={`${antic.slug}:${run}`}>
+    <Boundary key={`${antic.slug}:${run}:${tries}`} onRetry={() => setTries((n) => n + 1)}>
       <Suspense fallback={<LogoLoader />}>
         <Demo />
       </Suspense>

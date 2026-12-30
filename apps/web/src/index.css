@@ -496,10 +496,15 @@ td code {
 .preview-msg {
   display: grid;
   place-items: center;
+  align-content: center;
+  gap: 12px;
   color: var(--muted);
   font-size: 14px;
   padding: 24px;
   text-align: center;
+}
+.preview-msg p {
+  margin: 0;
 }
 .tryit {
   margin: 0;

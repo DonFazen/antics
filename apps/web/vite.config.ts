@@ -1,6 +1,7 @@
 import react from '@vitejs/plugin-react'
 import { fileURLToPath } from 'node:url'
 import { defineConfig, type Plugin } from 'vite'
+import { linkPreviews } from './link-previews.ts'
 
 const lib = fileURLToPath(new URL('../../packages/antics/src', import.meta.url))
 
@@ -44,7 +45,7 @@ const api: Plugin = {
 // The site runs straight off the library source, so a new component shows up
 // as soon as its folder exists.
 export default defineConfig({
-  plugins: [tweakableDemos, react(), api],
+  plugins: [tweakableDemos, react(), api, linkPreviews],
   resolve: {
     alias: [
       { find: /^antics-ui$/, replacement: `${lib}/index.ts` },

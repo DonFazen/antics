@@ -179,7 +179,7 @@ function Palette({ onClose }: { onClose: () => void }) {
           onKeyDown={(e) => {
             if (e.key === 'ArrowDown') (e.preventDefault(), setActive((i) => Math.max(0, Math.min(rows.length - 1, i + 1))))
             else if (e.key === 'ArrowUp') (e.preventDefault(), setActive((i) => Math.max(0, i - 1)))
-            else if (e.key === 'Enter') go(rows[active])
+            else if (e.key === 'Enter') (e.preventDefault(), go(rows[active]))
           }}
         />
         <div className="palette-list" ref={list} tabIndex={-1}>

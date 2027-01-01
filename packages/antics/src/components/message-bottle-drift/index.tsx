@@ -91,7 +91,6 @@ export function MessageBottleDrift({
   }
   const close = (cast?: boolean) => {
     setOpen(false)
-    key.current?.focus({ preventScroll: true })
     if (cast) {
       if (text.trim()) onCast?.(text.trim())
       setText('')
@@ -107,7 +106,10 @@ export function MessageBottleDrift({
   }
 
   useEffect(() => {
-    if (open) paper.current?.focus({ preventScroll: true })
+    if (!open) return
+    paper.current?.focus({ preventScroll: true })
+    // back to the bottle, once closing has made its button usable again
+    return () => key.current?.focus({ preventScroll: true })
   }, [open])
 
   const draw = ({ ctx, w, h, dt, t, pointer, reduced }: Frame) => {

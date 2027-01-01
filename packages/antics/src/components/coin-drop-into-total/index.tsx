@@ -241,7 +241,8 @@ export function CoinDropIntoTotal({
     }
   }, [enabled])
 
-  const decimals = Number.isInteger(total) ? 0 : Math.min(20, (String(total).split('.')[1] ?? '').length)
+  // cents only when the total has them; 0.1 + 0.2 is $0.30, not every digit of the sum
+  const decimals = Number.isInteger(total) ? 0 : 2
   const figure = Number(shown.toFixed(decimals))
   const formatted = figure.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals })
   return (

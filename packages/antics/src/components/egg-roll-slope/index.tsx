@@ -355,14 +355,14 @@ export function EggRollSlope({
   useGrab(ref, (x, y) => find(x, y) >= 0, enabled)
 
   useEffect(() => {
-    let last = window.scrollY
+    let last = scrollY
     const onScroll = () => {
-      s.kick = clamp((window.scrollY - last) * 2.4, -170, 170)
-      last = window.scrollY
+      s.kick = clamp((scrollY - last) * 2.4, -170, 170)
+      last = scrollY
       wake()
     }
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
+    addEventListener('scroll', onScroll, { passive: true })
+    return () => removeEventListener('scroll', onScroll)
   }, [])
 
   return (
@@ -420,11 +420,7 @@ function egg(ctx: CanvasRenderingContext2D, size: number, color: string, band: s
   }
   ctx.fill()
   ctx.globalAlpha /= 0.92
-  const g = ctx.createRadialGradient(-0.06, -0.06, 0.05, 0, 0, 0.52)
-  g.addColorStop(0, 'rgba(255,255,255,.45)')
-  g.addColorStop(0.5, 'rgba(255,255,255,0)')
-  g.addColorStop(1, 'rgba(50,0,70,.42)')
-  ctx.fillStyle = g
+  shade(ctx, ctx.createRadialGradient(-0.06, -0.06, 0.05, 0, 0, 0.52), 0.45, '50,0,70,.42')
   ctx.fillRect(-0.5, -0.5, 1, 1)
   if (cracks > 0) {
     ctx.strokeStyle = 'rgba(45,20,40,.85)'
@@ -437,6 +433,14 @@ function egg(ctx: CanvasRenderingContext2D, size: number, color: string, band: s
     ctx.stroke()
   }
   ctx.restore()
+}
+
+/** Fills with a light spot that fades out and turns dark towards the edge. */
+function shade(ctx: CanvasRenderingContext2D, g: CanvasGradient, light: number, dark: string) {
+  g.addColorStop(0, `rgba(255,255,255,${light})`)
+  g.addColorStop(0.5, 'rgba(255,255,255,0)')
+  g.addColorStop(1, `rgba(${dark})`)
+  ctx.fillStyle = g
 }
 
 /** A chick standing on the origin, facing right, about 50 units tall. */
@@ -463,11 +467,7 @@ function chick(ctx: CanvasRenderingContext2D, color: string, step: number, flap:
     }
     ctx.fillStyle = color
     ctx.fill()
-    const g = ctx.createRadialGradient(x - r * 0.3, y - r * 0.4, 1, x, y, r * 1.1)
-    g.addColorStop(0, 'rgba(255,255,255,.6)')
-    g.addColorStop(0.5, 'rgba(255,255,255,0)')
-    g.addColorStop(1, 'rgba(190,80,0,.4)')
-    ctx.fillStyle = g
+    shade(ctx, ctx.createRadialGradient(x - r * 0.3, y - r * 0.4, 1, x, y, r * 1.1), 0.6, '190,80,0,.4')
     ctx.fill()
   }
   ball(-2, -20, 14)
@@ -492,10 +492,10 @@ function chick(ctx: CanvasRenderingContext2D, color: string, step: number, flap:
   ctx.ellipse(9, -40, 2, blink ? 0.4 : 2.4, 0, 0, TAU)
   ctx.fill()
   ctx.fillStyle = '#fff'
-  ctx.fillRect(9.2, -41.6, 1.2, 1.2)
+  ctx.fillRect(9, -41.6, 1.2, 1.2)
   ctx.fillStyle = 'rgba(255,110,90,.5)'
   ctx.beginPath()
-  ctx.arc(6, -34.500, 2.2, 0, TAU)
+  ctx.arc(6, -34.5, 2.2, 0, TAU)
   ctx.fill()
 }
 

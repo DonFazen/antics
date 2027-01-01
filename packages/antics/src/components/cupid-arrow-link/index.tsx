@@ -416,6 +416,7 @@ function useGrab(ref: RefObject<HTMLCanvasElement | null>, hit: (x: number, y: n
     if (!canvas || !enabled) return
     const root = document.documentElement
     const events = ['mousedown', 'mousemove', 'touchstart', 'click'] as const
+    let shown = ''
     let mine = false
     const on = (e: MouseEvent | TouchEvent) => {
       if (e.type === 'click') {
@@ -428,14 +429,15 @@ function useGrab(ref: RefObject<HTMLCanvasElement | null>, hit: (x: number, y: n
       }
       const p = 'touches' in e ? e.touches[0] : e
       const r = canvas.getBoundingClientRect()
-      const over = !!latest.current(p.clientX - r.left, p.clientY - r.top)
-      if (e.type === 'mousemove') root.style.cursor = over ? 'grab' : ''
-      else if ((mine = over && !isCovered(e, canvas))) e.preventDefault()
+      const over = latest.current(p.clientX - r.left, p.clientY - r.top) ? 'grab' : ''
+      if (e.type === 'mousemove') {
+        if (over !== shown) root.style.cursor = shown = over
+      } else if ((mine = !!over && !isCovered(e, canvas))) e.preventDefault()
     }
     for (const type of events) window.addEventListener(type, on, { capture: true, passive: false })
     return () => {
       for (const type of events) window.removeEventListener(type, on, true)
-      root.style.cursor = ''
+      if (shown) root.style.cursor = ''
     }
   }, [enabled, ref])
 }

@@ -1,5 +1,6 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react'
 import { AnticHost, clamp, useAnticCanvas, useEnabled, type AnticProps, type Frame } from '../../core'
+import { isCovered } from '../../core/press'
 
 export interface PriceTagSlasherProps extends AnticProps {
   /** The price or plan button the tag hangs from. */
@@ -212,6 +213,7 @@ export function PriceTagSlasher({
     }
     // a press on the tag should not start a text selection or a page scroll
     const guard = (e: MouseEvent | TouchEvent) => {
+      if (isCovered(e, ref.current)) return
       const c = ref.current
       const p = 'touches' in e ? e.touches[0] : e
       if (!c || !p) return
@@ -220,6 +222,7 @@ export function PriceTagSlasher({
     }
     window.addEventListener('scroll', onScroll, { passive: true })
     const press = (e: PointerEvent) => {
+      if (isCovered(e, ref.current)) return
       // a link or button under the tag keeps its click to itself
       if (!e.button && !(e.target as Element).closest?.('a,button,input,select,textarea,label,summary,[role=button],[contenteditable]')) s.tap = true
     }

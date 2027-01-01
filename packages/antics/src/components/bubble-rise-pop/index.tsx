@@ -1,5 +1,6 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react'
 import { AnticHost, clamp, rand, useAnticCanvas, useEnabled, type AnticProps, type Frame } from '../../core'
+import { isCovered } from '../../core/press'
 
 export interface BubbleRisePopProps extends AnticProps {
   /** The area the bubbles rise through. */
@@ -285,6 +286,7 @@ export function BubbleRisePop({
   useEffect(() => {
     if (!enabled) return
     const press = (e: MouseEvent | TouchEvent) => {
+      if (isCovered(e, ref.current)) return
       const q = 'touches' in e ? e.touches[0] : e
       const r = ref.current!.getBoundingClientRect()
       const x = q.clientX - r.left

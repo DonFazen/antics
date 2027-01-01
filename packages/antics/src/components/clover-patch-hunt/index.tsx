@@ -1,5 +1,6 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react'
 import { AnticHost, TAU, clamp, lerp, rand, useAnticCanvas, useEnabled, type AnticProps, type Frame } from '../../core'
+import { isCovered } from '../../core/press'
 
 export interface CloverPatchHuntProps extends AnticProps {
   /** The card or container the clover grows along the bottom of. */
@@ -194,6 +195,7 @@ export function CloverPatchHunt({
   useEffect(() => {
     if (!enabled) return
     const guard = (e: MouseEvent | TouchEvent) => {
+      if (isCovered(e, ref.current)) return
       const c = ref.current
       const p = 'touches' in e ? e.touches[0] : e
       if (!c || !p || s.state) return
@@ -201,6 +203,7 @@ export function CloverPatchHunt({
       if (Math.hypot(p.clientX - r.left - s.hx, p.clientY - r.top - s.hy) < GRAB) e.preventDefault()
     }
     const press = (e: PointerEvent) => {
+      if (isCovered(e, ref.current)) return
       if (!e.button) s.tap = true
     }
     window.addEventListener('pointerdown', press)

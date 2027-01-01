@@ -1,5 +1,6 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react'
 import { AnticHost, TAU, clamp, rand, useAnticCanvas, useEnabled, type AnticProps, type Frame } from '../../core'
+import { isCovered } from '../../core/press'
 
 export interface CauldronBrewInputProps extends AnticProps {
   /** An input or textarea, or a box with one inside. */
@@ -421,6 +422,7 @@ export function CauldronBrewInput({
     }
     // a finger on the pot stirs; anywhere else it scrolls
     const stir = (e: TouchEvent) => {
+      if (isCovered(e, ref.current)) return
       const r = ref.current?.getBoundingClientRect()
       if (!r) return
       if (over(e.touches[0].clientX - r.left, e.touches[0].clientY - r.top)) e.preventDefault()

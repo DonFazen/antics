@@ -1,5 +1,6 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react'
 import { AnticHost, TAU, clamp, rand, useAnticCanvas, useEnabled, type AnticProps, type Frame } from '../../core'
+import { isCovered } from '../../core/press'
 
 export interface MarigoldToranNavbarProps extends AnticProps {
   /** The bar the garland hangs from. */
@@ -319,6 +320,7 @@ export function MarigoldToranNavbar({
   useEffect(() => {
     if (!enabled) return
     const down = (e: PointerEvent) => {
+      if (isCovered(e, ref.current)) return
       if (e.button || s.loose.length >= MAX) return
       const c = ref.current!.getBoundingClientRect()
       const x = e.clientX - c.left
@@ -337,6 +339,7 @@ export function MarigoldToranNavbar({
       }
     }
     const stop = (e: Event) => {
+      if (isCovered(e, ref.current)) return
       if (s.held && e.cancelable) e.preventDefault()
     }
     let last = scrollY

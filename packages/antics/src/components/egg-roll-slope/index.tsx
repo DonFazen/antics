@@ -1,5 +1,6 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode, type RefObject } from 'react'
 import { AnticHost, TAU, clamp, rand, useAnticCanvas, useEnabled, type AnticProps, type Frame } from '../../core'
+import { isCovered } from '../../core/press'
 
 export interface EggRollSlopeProps extends AnticProps {
   /** The area the eggs roll about in. */
@@ -460,7 +461,6 @@ function chick(ctx: CanvasRenderingContext2D, color: string, step: number, flap:
       const d = r + (i % 2 ? 1.1 : -0.7)
       ctx.lineTo(x + cos(a) * d, y + sin(a) * d)
     }
-    ctx.closePath()
     ctx.fillStyle = color
     ctx.fill()
     const g = ctx.createRadialGradient(x - r * 0.3, y - r * 0.4, 1, x, y, r * 1.1)
@@ -475,7 +475,7 @@ function chick(ctx: CanvasRenderingContext2D, color: string, step: number, flap:
   // wing
   ctx.save()
   ctx.translate(-6, -23)
-  ctx.rotate(flap * -1 + 0.2)
+  ctx.rotate(0.2 - flap)
   ctx.beginPath()
   ctx.ellipse(-3, 2, 8.5, 5, 0.3, 0, TAU)
   ctx.fillStyle = 'rgba(214,120,0,.4)'
@@ -506,19 +506,19 @@ function useGrab(ref: RefObject<HTMLCanvasElement | null>, hit: (x: number, y: n
   useEffect(() => {
     const canvas = ref.current
     if (!canvas || !enabled) return
-    const root = document.documentElement
+    const root = document.documentElement.style
     const events = ['mousedown', 'mousemove', 'touchstart'] as const
     const on = (e: MouseEvent | TouchEvent) => {
       const p = 'touches' in e ? e.touches[0] : e
       const r = canvas.getBoundingClientRect()
       const over = latest.current(p.clientX - r.left, p.clientY - r.top)
-      if (e.type === 'mousemove') root.style.cursor = over ? 'grab' : ''
-      else if (over) e.preventDefault()
+      if (e.type === 'mousemove') root.cursor = over ? 'grab' : ''
+      else if (over && !isCovered(e, canvas)) e.preventDefault()
     }
-    for (const type of events) window.addEventListener(type, on, { passive: false })
+    for (const type of events) addEventListener(type, on, { passive: false })
     return () => {
-      for (const type of events) window.removeEventListener(type, on)
-      root.style.cursor = ''
+      for (const type of events) removeEventListener(type, on)
+      root.cursor = ''
     }
   }, [enabled, ref])
 }

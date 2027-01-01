@@ -1,5 +1,6 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react'
 import { AnticHost, TAU, clamp, rand, useAnticCanvas, useEnabled, type AnticProps, type Frame } from '../../core'
+import { isCovered } from '../../core/press'
 
 export interface BoBingDiceBowlProps extends AnticProps {
   /** The element the bowl sits on. */
@@ -358,6 +359,7 @@ export function BoBingDiceBowl({
   useEffect(() => {
     if (!enabled) return
     const guard = (e: MouseEvent) => {
+      if (isCovered(e, ref.current)) return
       const r = ref.current?.getBoundingClientRect()
       if (r && inBowl(e.clientX - r.left, e.clientY - r.top)) {
         e.preventDefault()

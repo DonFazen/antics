@@ -1,5 +1,6 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react'
 import { AnticHost, clamp, rand, useAnticCanvas, useEnabled, type AnticProps, type Frame } from '../../core'
+import { isCovered } from '../../core/press'
 
 export interface UmbrellaCursorShelterProps extends AnticProps {
   /** What is out in the rain. */
@@ -244,6 +245,7 @@ export function UmbrellaCursorShelter({
   useEffect(() => {
     if (!enabled) return
     const press = (e: TouchEvent) => {
+      if (isCovered(e, ref.current)) return
       const r = ref.current!.getBoundingClientRect()
       if (grab(e.touches[0].clientX - r.left, e.touches[0].clientY - r.top)) e.preventDefault()
     }

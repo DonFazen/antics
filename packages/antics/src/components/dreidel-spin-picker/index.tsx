@@ -1,5 +1,6 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react'
 import { AnticHost, TAU, clamp, prefersReducedMotion, rand, useAnticCanvas, useEnabled, type AnticProps, type Frame } from '../../core'
+import { isCovered } from '../../core/press'
 
 export interface DreidelSpinPickerProps extends AnticProps {
   /** The card or panel whose top edge the dreidel spins along. */
@@ -274,6 +275,7 @@ export function DreidelSpinPicker({
   useEffect(() => {
     if (!enabled) return
     const guard = (e: MouseEvent | TouchEvent) => {
+      if (isCovered(e, ref.current)) return
       const c = ref.current
       const p = 'touches' in e ? e.touches[0] : e
       if (!c || !p) return
@@ -281,6 +283,7 @@ export function DreidelSpinPicker({
       if (Math.hypot(p.clientX - r.left - s.hx, p.clientY - r.top - s.hy) < REACH) e.preventDefault()
     }
     const press = (e: PointerEvent) => {
+      if (isCovered(e, ref.current)) return
       // the page's own controls win over the toy
       if (!e.button && !(e.target as Element).closest?.('a,button,input,select,textarea,label,summary,[role=button],[contenteditable]')) s.tap = true
     }

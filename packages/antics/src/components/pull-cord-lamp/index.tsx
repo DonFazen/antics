@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { AnticHost, TAU, clamp, lerp, useAnticCanvas, useEnabled, type AnticProps, type Frame } from '../../core'
+import { isCovered } from '../../core/press'
 
 export interface PullCordLampProps extends AnticProps {
   /** The navbar or card the lamp hangs from. */
@@ -317,6 +318,7 @@ export function PullCordLamp({
   useEffect(() => {
     if (!enabled) return
     const guard = (e: MouseEvent | TouchEvent) => {
+      if (isCovered(e, ref.current)) return
       const p = 'touches' in e ? e.touches[0] : e
       const r = ref.current!.getBoundingClientRect()
       if (hit(p.clientX - r.left, p.clientY - r.top)) e.preventDefault()

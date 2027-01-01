@@ -1,5 +1,6 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react'
 import { AnticHost, TAU, clamp, rand, useAnticCanvas, useEnabled, type AnticProps, type Frame } from '../../core'
+import { isCovered } from '../../core/press'
 
 export interface KrathongBuildFloatProps extends AnticProps {
   /** The bar or card the river runs along. */
@@ -450,6 +451,7 @@ export function KrathongBuildFloat({
     const c = ref.current
     if (!c || !enabled) return
     const start = (e: MouseEvent | TouchEvent) => {
+      if (isCovered(e, ref.current)) return
       const p = 'changedTouches' in e ? e.changedTouches[0] : e
       const r = c.getBoundingClientRect()
       if (('button' in e && e.button) || !press.current(p.clientX - r.left, p.clientY - r.top)) return

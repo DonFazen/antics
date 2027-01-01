@@ -1,5 +1,6 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react'
 import { AnticHost, TAU, clamp, pick, rand, useAnticCanvas, useEnabled, type AnticProps, type Frame } from '../../core'
+import { isCovered } from '../../core/press'
 
 export interface KeystrokeFireworkShowProps extends AnticProps {
   /** An input, a textarea, or a box with one inside. */
@@ -316,6 +317,7 @@ export function KeystrokeFireworkShow({
     }
     // a click on a tube fires it too
     const onPress = (e: MouseEvent) => {
+      if (isCovered(e, ref.current)) return
       if (e.button) return
       const r = ref.current?.getBoundingClientRect()
       if (!r) return

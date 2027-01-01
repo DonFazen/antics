@@ -1,5 +1,6 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react'
 import { AnticHost, TAU, clamp, useAnticCanvas, useEnabled, type AnticProps, type Frame } from '../../core'
+import { isCovered } from '../../core/press'
 
 export interface PrideFlagClothProps extends AnticProps {
   /** The element the flagpole stands on, usually a navbar. */
@@ -216,6 +217,7 @@ export function PrideFlagCloth({
       wake()
     }
     const press = (e: PointerEvent) => {
+      if (isCovered(e, ref.current)) return
       // the page's own controls win over the toy
       if (!e.button && !(e.target as Element).closest?.('a,button,input,select,textarea,label,summary,[role=button],[contenteditable]')) s.tap = true
     }

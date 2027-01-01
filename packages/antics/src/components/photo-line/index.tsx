@@ -74,7 +74,8 @@ export function PhotoLine({
   const path = useRef<SVGPathElement | null>(null)
   const pull = useRef(grip)
   pull.current = grip
-  const count = people.length
+  // one mark per person: with or without a link is a different element
+  const links = people.map((p) => (p.href ? 'a' : 'b')).join('')
 
   useEffect(() => {
     const box = list.current
@@ -282,7 +283,7 @@ export function PhotoLine({
       line.setAttribute('d', '')
       for (const p of photos) p.peg.style.transform = p.card.style.transform = p.card.parentElement!.style.zIndex = ''
     }
-  }, [enabled, reduced, count, size, sag])
+  }, [enabled, reduced, links, size, sag])
 
   return (
     <ul
@@ -295,7 +296,7 @@ export function PhotoLine({
         const c = colors[i % (colors.length || 1)] ?? '#3aa9ff'
         const Tag = p.href ? 'a' : 'button'
         return (
-          <li key={i} style={{ position: 'relative', width: size, margin: '0 7px', paddingBottom: ROOF + sag + 14 }}>
+          <li key={i + links[i]} style={{ position: 'relative', width: size, margin: '0 7px', paddingBottom: ROOF + sag + 14 }}>
             <span
               aria-hidden="true"
               style={{ position: 'absolute', zIndex: 1, left: '50%', top: -9, width: 9, height: 25, marginLeft: -4.5, borderRadius: 2, transformOrigin: '50% 9px', background: `linear-gradient(90deg,#fff5,#0000 45%,#0003),${c}`, boxShadow: '0 1px 3px #0006', pointerEvents: 'none' }}

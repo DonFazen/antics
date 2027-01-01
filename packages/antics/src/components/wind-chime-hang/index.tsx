@@ -1,5 +1,6 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode, type RefObject } from 'react'
 import { AnticHost, TAU, clamp, useAnticCanvas, useEnabled, type AnticProps, type Frame } from '../../core'
+import { isCovered } from '../../core/press'
 
 export interface WindChimeHangProps extends AnticProps {
   /** The bar the chime hangs from. */
@@ -360,6 +361,7 @@ function useGrab(
       return latest.current(p.clientX - r.left, p.clientY - r.top) || ''
     }
     const press = (e: MouseEvent | TouchEvent) => {
+      if (isCovered(e, ref.current)) return
       if (at('touches' in e ? e.touches[0] : e)) e.preventDefault()
     }
     const move = (e: PointerEvent) => {

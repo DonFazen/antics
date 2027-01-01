@@ -1,6 +1,7 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react'
 import { AnticHost, TAU, clamp, prefersReducedMotion, useAnticCanvas, useEnabled, type AnticProps, type Frame } from '../../core'
 import { makeRope, stepRope, type Rope } from './rope'
+import { isCovered } from '../../core/press'
 
 export interface NavbarStringLightsProps extends AnticProps {
   /** The element the strand hangs from, usually a navbar or header. */
@@ -201,6 +202,7 @@ export function NavbarStringLights({
       return 0
     }
     const press = (e: PointerEvent) => {
+      if (isCovered(e, ref.current)) return
       const i = e.button ? 0 : hit(e, e.target)
       if (!i || !s.rope) return
       s.outs += s.out[i] ? -1 : 1
@@ -211,6 +213,7 @@ export function NavbarStringLights({
     }
     // Keep a press on a bulb from selecting text or scrolling the page.
     const guard = (e: MouseEvent | TouchEvent) => {
+      if (isCovered(e, ref.current)) return
       const p = 'touches' in e ? e.touches[0] : e
       if (p && hit(p, e.target)) e.preventDefault()
     }

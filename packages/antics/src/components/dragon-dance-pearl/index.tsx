@@ -1,5 +1,6 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react'
 import { AnticHost, TAU, clamp, rand, useAnticCanvas, useEnabled, type AnticProps, type Frame } from '../../core'
+import { isCovered } from '../../core/press'
 
 export interface DragonDancePearlProps extends AnticProps {
   /** The card the dragon weaves through. */
@@ -435,6 +436,7 @@ export function DragonDancePearl({
   useEffect(() => {
     if (!enabled) return
     const touch = (e: TouchEvent) => {
+      if (isCovered(e, ref.current)) return
       const r = ref.current!.getBoundingClientRect()
       const p = e.changedTouches[0]
       if (hypot(p.clientX - r.left - s.px, p.clientY - r.top - s.py) < 34) e.preventDefault()

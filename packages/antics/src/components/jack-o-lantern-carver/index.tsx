@@ -1,5 +1,6 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react'
 import { AnticHost, TAU, rand, useAnticCanvas, useEnabled, type AnticProps, type Frame } from '../../core'
+import { isCovered } from '../../core/press'
 
 export interface JackOLanternCarverProps extends AnticProps {
   /** The element the pumpkin sits on. */
@@ -250,6 +251,7 @@ export function JackOLanternCarver({
       return cut(x, y, true)
     }
     const press = (e: PointerEvent) => {
+      if (isCovered(e, ref.current)) return
       if (e.button || !on(e, false)) return
       // Two presses on one spot; `dblclick` never comes on touch because the scroll guard cancels it.
       const twice = e.timeStamp - s.at < 400 && Math.hypot(e.clientX - s.lx, e.clientY - s.ly) < 14
@@ -265,6 +267,7 @@ export function JackOLanternCarver({
     }
     // Keep carving from selecting text or scrolling the page.
     const guard = (e: MouseEvent | TouchEvent) => {
+      if (isCovered(e, ref.current)) return
       const p = 'touches' in e ? e.touches[0] : e
       if (p && on(p, false)) e.preventDefault()
     }

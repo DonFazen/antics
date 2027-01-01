@@ -1,5 +1,6 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react'
 import { AnticHost, TAU, clamp, lerp, rand, useAnticCanvas, useEnabled, type AnticProps, type Frame } from '../../core'
+import { isCovered } from '../../core/press'
 
 export interface GoldfishBowlCornerProps extends AnticProps {
   /** The card or bar the bowl stands on. */
@@ -358,6 +359,7 @@ export function GoldfishBowlCorner({
     if (!enabled) return
     let y = scrollY
     const guard = (e: MouseEvent | TouchEvent) => {
+      if (isCovered(e, ref.current)) return
       const p = 'touches' in e ? e.touches[0] : e
       const r = ref.current!.getBoundingClientRect()
       if (hit(p.clientX - r.left, p.clientY - r.top)) e.preventDefault()

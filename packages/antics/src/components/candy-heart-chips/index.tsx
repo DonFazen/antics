@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type RefObject } from 'react'
 import { AnticHost, TAU, clamp, rand, useAnticCanvas, useEnabled, type AnticProps, type Frame } from '../../core'
+import { isCovered } from '../../core/press'
 
 export interface CandyHeartChipsProps extends AnticProps {
   /** The tags to start with. A new list drops in fresh hearts. */
@@ -26,6 +27,9 @@ export interface CandyHeartChipsProps extends AnticProps {
 
 interface Heart {
   id: number
+  /** The tag as it was written. */
+  tag: string
+  /** What fits on the heart. */
   text: string
   color: number
 }
@@ -98,18 +102,34 @@ export function CandyHeartChips({
     down: false,
     w: 0,
     size: 0,
+    sent: '',
+    rest: [] as string[], // tags there is no room for yet
   }).current
   const r = size * 0.43
   /** How close to a wall the middle of a heart can get. */
   const edge = size * 0.49
   const paint = (i: number) => colors[i % colors.length] ?? COLORS[0]
 
-  const make = (text: string): Heart => ({ id: s.next, text: text.slice(0, 14).toUpperCase(), color: s.next++ })
+  const make = (tag: string): Heart => ({ id: s.next, tag, text: tag.slice(0, 14).toUpperCase(), color: s.next++ })
   const list = chips.join('|')
   useEffect(() => {
+    // our own change coming back is not a new list
+    const same = s.sent === list + max
+    s.sent = ''
+    if (same) return
     s.bodies.clear()
+    s.rest = chips.slice(max)
     setHearts(chips.slice(0, max).map(make))
   }, [list, max])
+
+  /** Show these, fill up with tags that are still waiting, and tell the app about all of them. */
+  const change = (now: Heart[]) => {
+    while (now.length < max && s.rest.length) now.push(make(s.rest.shift()!))
+    setHearts(now)
+    const tags = [...now.map((o) => o.tag), ...s.rest]
+    s.sent = tags.join('|') + max
+    onChange?.(tags)
+  }
 
   const find = (x: number, y: number) => {
     let best = -1
@@ -138,9 +158,7 @@ export function CandyHeartChips({
     s.bodies.delete(id)
     // the rest of the heap settles into the gap
     for (const o of s.bodies.values()) o.still = 0
-    const left = hearts.filter((o) => o.id !== id)
-    setHearts(left)
-    onChange?.(left.map((o) => o.text))
+    change(hearts.filter((o) => o.id !== id))
     wake()
   }
 
@@ -325,8 +343,7 @@ export function CandyHeartChips({
     // a full tray makes room by dropping the oldest
     const now = [...hearts, make(text)]
     for (const o of now.splice(0, now.length - max)) s.bodies.delete(o.id)
-    setHearts(now)
-    onChange?.(now.map((o) => o.text))
+    change(now)
   }
 
   return (
@@ -343,7 +360,7 @@ export function CandyHeartChips({
                 else els.delete(o.id)
               }}
               type="button"
-              aria-label={`Remove ${o.text}`}
+              aria-label={`Remove ${o.tag}`}
               onKeyDown={(e) => {
                 if (['Enter', ' ', 'Delete', 'Backspace'].includes(e.key)) {
                   e.preventDefault()
@@ -396,7 +413,7 @@ function useGrab(ref: RefObject<HTMLCanvasElement | null>, hit: (x: number, y: n
       const r = canvas.getBoundingClientRect()
       const over = latest.current(p.clientX - r.left, p.clientY - r.top)
       if (e.type === 'mousemove') root.style.cursor = over ? 'grab' : ''
-      else if (over) e.preventDefault()
+      else if (over && !isCovered(e, canvas)) e.preventDefault()
     }
     for (const type of events) window.addEventListener(type, on, { passive: false })
     return () => {

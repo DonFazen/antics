@@ -10,6 +10,7 @@ import {
   type AnticProps,
   type Frame,
 } from '../../core'
+import { isCovered } from '../../core/press'
 
 export interface SnowPileProps extends AnticProps {
   /** The element snow should land on. */
@@ -65,7 +66,7 @@ const BELOW = 70 // and below, so balls can be seen falling off
 const MAX_FLAKES = 180
 const MAX_BALLS = 12
 const GRAVITY = 900
-const EDGE = 'rgba(120,150,190,.45)'
+const EDGE = '#7896be73'
 
 const ball = (x: number, y: number, r: number, on: Ball | null = null): Ball => ({
   x,
@@ -184,13 +185,13 @@ export function SnowPile({
   }
   /** Add `area` px² of snow to a ball, up to the size limit. */
   const pack = (b: Ball, area: number) => {
-    b.r = min(maxBall, sqrt(b.r * b.r + area / Math.PI))
+    b.r = min(maxBall, sqrt(b.r * b.r + area * 0.32))
   }
 
   const draw = ({ ctx, w, h, dt, t, pointer, reduced }: Frame) => {
     const span = w - SIDE * 2
     if (span <= 0) return
-    if (!s.map || s.map.h.length !== max(2, Math.ceil(span / 4) + 1)) {
+    if (s.map?.h.length !== max(2, Math.ceil(span / 4) + 1)) {
       const first = !s.map
       // start with a dusting so there is something to play with right away
       s.map = new HeightMap(span)
@@ -203,7 +204,7 @@ export function SnowPile({
       }
       for (const b of s.balls) b.x = clamp(b.x, SIDE, SIDE + span)
     }
-    const map = s.map
+    const map = s.map!
     const surface = (x: number) => TOP - depth(x)
     const over = (x: number) => x >= SIDE && x <= SIDE + span
     const floor = (b: Ball) => surface(b.x) - b.r + min(b.r * 0.15, depth(b.x))
@@ -448,7 +449,7 @@ export function SnowPile({
       }
     }
 
-    drawPile(ctx, map, span, color)
+    drawPile(ctx, map, span)
 
     for (const b of s.balls) {
       ctx.beginPath()
@@ -486,13 +487,12 @@ export function SnowPile({
       const r = ref.current!.getBoundingClientRect()
       const x = p.clientX - r.left
       const y = p.clientY - r.top
-      if (hit(x, y) || onPile(x, y)) e.preventDefault()
+      if ((hit(x, y) || onPile(x, y)) && !isCovered(e, ref.current)) e.preventDefault()
     }
-    window.addEventListener('mousedown', guard)
-    window.addEventListener('touchstart', guard, { passive: false })
+    const events = ['mousedown', 'touchstart'] as const
+    for (const type of events) addEventListener(type, guard, { passive: false })
     return () => {
-      window.removeEventListener('mousedown', guard)
-      window.removeEventListener('touchstart', guard)
+      for (const type of events) removeEventListener(type, guard)
       if (s.cursor) document.documentElement.style.cursor = s.cursor = ''
     }
   }, [enabled])
@@ -508,16 +508,15 @@ const circle = (ctx: CanvasRenderingContext2D, x: number, y: number, r: number) 
 
 /** Drawn height of column j: lumpy, and rounded off towards both ends. */
 function profile(h: Float32Array, j: number) {
-  const e = min(1, min(j, h.length - 1 - j) / 5)
+  const e = min(5, j, h.length - 1 - j) / 5
   return h[j] * e * e * (3 - 2 * e) * (0.84 + 0.11 * sin(j * 0.31))
 }
 
-function drawPile(ctx: CanvasRenderingContext2D, map: HeightMap, span: number, color: string) {
+function drawPile(ctx: CanvasRenderingContext2D, map: HeightMap, span: number) {
   const { h, step } = map
   ctx.beginPath()
   ctx.moveTo(SIDE, TOP + 1)
   for (let j = 0; j < h.length; j++) ctx.lineTo(SIDE + min(j * step, span), TOP + 1 - profile(h, j))
-  ctx.fillStyle = color
   ctx.fill()
   // faint cool edge so white snow still reads on a light page
   ctx.strokeStyle = EDGE
@@ -558,7 +557,7 @@ function dress(ctx: CanvasRenderingContext2D, head: Ball, body: Ball, k: number,
     // wrapped round the neck, with one end hanging down
     const y = head.y + head.r * 0.72
     const half = head.r * 0.85 * scarf
-    ctx.strokeStyle = '#e5484d'
+    ctx.strokeStyle = '#e44'
     ctx.lineWidth = 3 * u
     ctx.beginPath()
     ctx.moveTo(head.x - half, y - u)

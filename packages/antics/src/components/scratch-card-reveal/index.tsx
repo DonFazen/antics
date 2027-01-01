@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { AnticHost, clamp, lerp, rand, useAnticCanvas, useEnabled, type AnticProps, type Frame } from '../../core'
+import { isCovered } from '../../core/press'
 
 export interface ScratchCardRevealProps extends AnticProps {
   /** The reward or result hidden under the foil. */
@@ -304,6 +305,7 @@ export function ScratchCardReveal({
   useEffect(() => {
     if (!enabled) return lock(false)
     const guard = (e: MouseEvent | TouchEvent) => {
+      if (isCovered(e, ref.current)) return
       const c = ref.current
       const p = 'touches' in e ? e.touches[0] : e
       if (!c || !p || s.done) return

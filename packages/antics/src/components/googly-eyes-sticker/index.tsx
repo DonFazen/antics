@@ -1,5 +1,6 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react'
 import { AnticHost, TAU, clamp, rand, useAnticCanvas, useEnabled, type AnticProps, type Frame } from '../../core'
+import { isCovered } from '../../core/press'
 
 export interface GooglyEyesStickerProps extends AnticProps {
   /** The element that gets the eyes. */
@@ -236,6 +237,7 @@ export function GooglyEyesSticker({
       return null
     }
     const press = (e: PointerEvent) => {
+      if (isCovered(e, ref.current)) return
       s.dragged = false
       const p = e.button ? null : hit(e)
       if (!p) return
@@ -246,6 +248,7 @@ export function GooglyEyesSticker({
     }
     // Keep a drag on the eyes from selecting text or scrolling the page.
     const guard = (e: MouseEvent) => {
+      if (isCovered(e, ref.current)) return
       if (hit(e)) e.preventDefault()
     }
     const slide = (e: TouchEvent) => {

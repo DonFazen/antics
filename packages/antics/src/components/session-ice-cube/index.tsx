@@ -68,9 +68,11 @@ export function SessionIceCube({
     fired: false,
   }).current
   const up = size + 20
+  const expire = useRef(onExpire)
+  expire.current = onExpire
 
   const freeze = () => {
-    s.end = performance.now() + seconds * 1000
+    s.end = Date.now() + seconds * 1000
     s.fired = false
     s.frost = 1.6
     s.pop = 1
@@ -82,14 +84,9 @@ export function SessionIceCube({
 
   const draw = ({ ctx, w, h, dt, pointer, reduced }: Frame) => {
     const bar = up // the top edge of the bar
-    const melt = clamp(1 - (s.end - performance.now()) / (seconds * 1000), 0, 1)
+    const melt = clamp(1 - (s.end - Date.now()) / (seconds * 1000), 0, 1)
     s.show = reduced ? melt : lerp(s.show, melt, 1 - Math.exp(-dt * 14))
     const m = s.show
-    if (m > 0.995 && melt === 1 && !s.fired) {
-      s.fired = true
-      setGone(true)
-      onExpire?.()
-    }
     const cw = size * lerp(1, 0.42, m)
     const ch = size * lerp(1, 0.05, m ** 1.25)
     const lo = B + size * 0.62
@@ -299,12 +296,19 @@ export function SessionIceCube({
 
   useEffect(() => {
     if (!enabled) return
-    s.end = performance.now() + seconds * 1000
+    s.end = Date.now() + seconds * 1000
     s.fired = false
     setGone(false)
     wake()
-    // it only needs a look now and then: melting is slow
-    const id = setInterval(() => !s.fired && wake(), prefersReducedMotion() ? 1000 : clamp(seconds * 5, 60, 1000))
+    // it only needs a look now and then: melting is slow. The end counts in a hidden tab too, where nothing is drawn
+    const look = () => {
+      if (s.fired) return
+      if (Date.now() < s.end) return wake()
+      s.fired = true
+      setGone(true)
+      expire.current?.()
+    }
+    const id = setInterval(look, prefersReducedMotion() ? 1000 : clamp(seconds * 5, 60, 1000))
     return () => clearInterval(id)
   }, [enabled, seconds, resetKey])
 

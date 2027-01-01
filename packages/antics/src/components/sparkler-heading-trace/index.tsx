@@ -1,5 +1,6 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react'
 import { AnticHost, TAU, clamp, pick, rand, useAnticCanvas, useEnabled, type AnticProps, type Frame } from '../../core'
+import { isCovered } from '../../core/press'
 
 export interface SparklerHeadingTraceProps extends AnticProps {
   /** Your heading. Anything you put after it is something for the sparks to bounce on. */
@@ -394,6 +395,7 @@ export function SparklerHeadingTrace({
   useEffect(() => {
     if (!enabled) return
     const grab = (e: MouseEvent | TouchEvent) => {
+      if (isCovered(e, ref.current)) return
       if ('button' in e && e.button) return
       const r = text()?.getBoundingClientRect()
       const c = ref.current?.getBoundingClientRect()

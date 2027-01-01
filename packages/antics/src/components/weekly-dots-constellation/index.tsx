@@ -1,5 +1,6 @@
 import { useEffect, useRef, type CSSProperties } from 'react'
 import { TAU, clamp, useAnticCanvas, useEnabled, type AnticProps, type Frame } from '../../core'
+import { isCovered } from '../../core/press'
 
 export interface WeeklyDotsConstellationProps extends AnticProps {
   /** One entry per day, `true` when that day's goal is done. When every day is done the dots become a constellation. Up to 12. */
@@ -238,6 +239,7 @@ export function WeeklyDotsConstellation({
   useEffect(() => {
     if (!all) return
     const guard = (e: MouseEvent | TouchEvent) => {
+      if (isCovered(e, ref.current)) return
       const c = ref.current
       const p = 'touches' in e ? e.touches[0] : e
       if (!c || !p) return

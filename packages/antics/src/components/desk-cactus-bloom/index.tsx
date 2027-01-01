@@ -1,5 +1,6 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react'
 import { AnticHost, TAU, clamp, lerp, rand, useAnticCanvas, useEnabled, type AnticProps, type Frame } from '../../core'
+import { isCovered } from '../../core/press'
 
 export interface DeskCactusBloomProps extends AnticProps {
   /** The card the cactus stands on. */
@@ -395,6 +396,7 @@ export function DeskCactusBloom({
   useEffect(() => {
     if (!enabled) return
     const guard = (e: MouseEvent | TouchEvent) => {
+      if (isCovered(e, ref.current)) return
       const p = 'touches' in e ? e.touches[0] : e
       const r = ref.current!.getBoundingClientRect()
       const x = p.clientX - r.left

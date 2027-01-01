@@ -24,7 +24,7 @@ export const meta: AnticMeta = {
     { name: 'stamp', type: 'boolean', default: 'true', description: 'Show the field for stamping new ones.' },
     { name: 'placeholder', type: 'string', default: '"Stamp your own"', description: 'Placeholder of that field.' },
     { name: 'max', type: 'number', default: '16', range: [1, 16, 1], description: 'Most hearts at once. The oldest makes room.' },
-    { name: 'onChange', type: '(chips: string[]) => void', description: 'Called with the tags left after one is added or snapped.' },
+    { name: 'onChange', type: '(chips: string[]) => void', description: 'Called with all tags, as they were written, after one is added or snapped.' },
     ...COMMON_PROPS,
   ],
   usage: `<CandyHeartChips

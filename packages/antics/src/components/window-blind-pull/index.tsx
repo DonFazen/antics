@@ -1,5 +1,6 @@
 import { useEffect, useRef, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
 import { AnticHost, clamp, lerp, rand, useAnticCanvas, useEnabled, type AnticProps, type Frame } from '../../core'
+import { isCovered } from '../../core/press'
 
 export interface WindowBlindPullProps extends AnticProps {
   /** The panel behind the blind. */
@@ -353,6 +354,7 @@ export function WindowBlindPull({
   useEffect(() => {
     if (!enabled) return
     const guard = (e: MouseEvent | TouchEvent) => {
+      if (isCovered(e, ref.current)) return
       const p = 'touches' in e ? e.touches[0] : e
       const r = ref.current!.getBoundingClientRect()
       const x = p.clientX - r.left

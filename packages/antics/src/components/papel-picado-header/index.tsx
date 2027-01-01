@@ -1,5 +1,6 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react'
 import { AnticHost, TAU, clamp, rand, useAnticCanvas, useEnabled, type AnticProps, type Frame } from '../../core'
+import { isCovered } from '../../core/press'
 
 export interface PapelPicadoHeaderProps extends AnticProps {
   /** The header the banners hang beneath. */
@@ -271,6 +272,7 @@ export function PapelPicadoHeader({
       wake()
     }
     const onPress = (e: PointerEvent) => {
+      if (isCovered(e, ref.current)) return
       // a link or button under the banners keeps its click to itself
       if (!e.button && !(e.target as Element).closest?.('a,button,input,select,textarea,label,summary,[role=button],[contenteditable]')) s.tap = true
     }

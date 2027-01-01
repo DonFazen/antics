@@ -1,5 +1,6 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode, type RefObject } from 'react'
 import { AnticHost, TAU, clamp, rand, useAnticCanvas, useEnabled, type AnticProps, type Frame } from '../../core'
+import { isCovered } from '../../core/press'
 
 export interface TapeMeasureSnapbackProps extends AnticProps {
   /** The area that can be measured. */
@@ -416,7 +417,7 @@ function useGrab(ref: RefObject<HTMLCanvasElement | null>, hit: (x: number, y: n
       const r = canvas.getBoundingClientRect()
       const over = latest.current(p.clientX - r.left, p.clientY - r.top)
       if (e.type === 'mousemove') root.style.cursor = over ? 'grab' : ''
-      else if (over) e.preventDefault()
+      else if (over && !isCovered(e, canvas)) e.preventDefault()
     }
     for (const type of events) window.addEventListener(type, on, { passive: false })
     return () => {

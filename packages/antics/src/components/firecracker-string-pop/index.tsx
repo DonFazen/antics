@@ -1,5 +1,6 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react'
 import { AnticHost, TAU, clamp, lerp, rand, useAnticCanvas, useEnabled, type AnticProps, type Frame } from '../../core'
+import { isCovered } from '../../core/press'
 
 export interface FirecrackerStringPopProps extends AnticProps {
   /** The element the string hangs from. Scraps land on its top edge. */
@@ -350,6 +351,7 @@ export function FirecrackerStringPop({
   useEffect(() => {
     if (!enabled) return
     const press = (e: MouseEvent) => {
+      if (isCovered(e, ref.current)) return
       if (e.button) return
       const r = ref.current?.getBoundingClientRect()
       if (!r) return

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { AnticHost, TAU, clamp, lerp, rand, useAnticCanvas, useEnabled, type AnticProps, type Frame } from '../../core'
+import { isCovered } from '../../core/press'
 
 export interface CookieBannerJarProps extends AnticProps {
   /** Your own wording, instead of `title` and `text`. */
@@ -423,6 +424,7 @@ export function CookieBannerJar({
   useEffect(() => {
     if (!enabled || gone) return
     const guard = (e: MouseEvent | TouchEvent) => {
+      if (isCovered(e, ref.current)) return
       const p = 'touches' in e ? e.touches[0] : e
       const r = ref.current?.getBoundingClientRect()
       if (r && !choice && hit(p.clientX - r.left, p.clientY - r.top)) e.preventDefault()

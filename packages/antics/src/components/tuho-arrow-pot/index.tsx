@@ -1,5 +1,6 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react'
 import { AnticHost, TAU, clamp, lerp, rand, useAnticCanvas, useEnabled, type AnticProps, type Frame } from '../../core'
+import { isCovered } from '../../core/press'
 
 export interface TuhoArrowPotProps extends AnticProps {
   /** The element whose top edge is the playing field. */
@@ -354,6 +355,7 @@ export function TuhoArrowPot({
   useEffect(() => {
     if (!enabled) return
     const guard = (e: MouseEvent | TouchEvent) => {
+      if (isCovered(e, ref.current)) return
       const r = ref.current?.getBoundingClientRect()
       const p = 'touches' in e ? e.touches[0] : e
       if (r && p && nearHand(p.clientX - r.left, p.clientY - r.top)) {

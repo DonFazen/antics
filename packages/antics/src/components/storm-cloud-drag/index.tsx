@@ -1,5 +1,6 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react'
 import { AnticHost, TAU, clamp, rand, useAnticCanvas, useEnabled, type AnticProps, type Frame } from '../../core'
+import { isCovered } from '../../core/press'
 
 export interface StormCloudDragProps extends AnticProps {
   /** The area the cloud lives in. */
@@ -336,6 +337,7 @@ export function StormCloudDrag({
     const host = hostRef.current
     if (!enabled || !host) return
     const guard = (e: MouseEvent | TouchEvent) => {
+      if (isCovered(e, ref.current)) return
       const c = ref.current
       const p = 'touches' in e ? e.touches[0] : e
       const el = e.target

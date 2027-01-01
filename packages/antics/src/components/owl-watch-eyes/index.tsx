@@ -1,5 +1,6 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react'
 import { AnticHost, TAU, clamp, lerp, rand, useAnticCanvas, useEnabled, type AnticProps, type Frame } from '../../core'
+import { isCovered } from '../../core/press'
 
 export interface OwlWatchEyesProps extends AnticProps {
   /** The card or bar the owl perches on. */
@@ -359,6 +360,7 @@ export function OwlWatchEyes({
   useEffect(() => {
     if (!enabled) return
     const guard = (e: MouseEvent | TouchEvent) => {
+      if (isCovered(e, ref.current)) return
       const p = 'touches' in e ? e.touches[0] : e
       const r = ref.current!.getBoundingClientRect()
       if (hit(p.clientX - r.left, p.clientY - r.top)) e.preventDefault()

@@ -1,5 +1,6 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react'
 import { AnticHost, TAU, clamp, rand, useAnticCanvas, useEnabled, type AnticProps, type Frame } from '../../core'
+import { isCovered } from '../../core/press'
 
 export interface CampfireEmberPokeProps extends AnticProps {
   /** What sits above the fire, for example an empty state. Embers bump along under it. */
@@ -319,6 +320,7 @@ export function CampfireEmberPoke({
     if (!enabled) return
     s.left = burnTime
     const press = (e: MouseEvent | TouchEvent) => {
+      if (isCovered(e, ref.current)) return
       if ('button' in e && e.button) return
       const p = 'touches' in e ? e.touches[0] : e
       const r = ref.current?.getBoundingClientRect()

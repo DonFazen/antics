@@ -1,6 +1,7 @@
 import { useEffect, useRef, type CSSProperties } from 'react'
 import { AnticHost, TAU, clamp, useAnticCanvas, useEnabled, type AnticProps, type Frame } from '../../core'
 import { splitGraphemes } from '../../core/graphemes'
+import { isCovered } from '../../core/press'
 
 export interface TittleBallHeadingProps extends AnticProps {
   /** The heading. Every dot on an i or j and every full stop becomes a ball. */
@@ -382,6 +383,7 @@ export function TittleBallHeading({
     })
     // keep a press on a dot from selecting text or scrolling the page
     const guard = (e: MouseEvent | TouchEvent) => {
+      if (isCovered(e, ref.current)) return
       const p = 'touches' in e ? e.touches[0] : e
       const r = ref.current!.getBoundingClientRect()
       if (hit(p.clientX - r.left, p.clientY - r.top)) e.preventDefault()

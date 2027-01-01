@@ -1,5 +1,6 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react'
 import { AnticHost, TAU, clamp, lerp, rand, useAnticCanvas, useEnabled, type AnticProps, type Frame } from '../../core'
+import { isCovered } from '../../core/press'
 
 export interface HedgehogCurlRollProps extends AnticProps {
   /** The footer or card whose top edge the hedgehog walks on. */
@@ -331,6 +332,7 @@ export function HedgehogCurlRoll({
   useEffect(() => {
     if (!enabled) return
     const guard = (e: MouseEvent | TouchEvent) => {
+      if (isCovered(e, ref.current)) return
       const p = 'touches' in e ? e.touches[0] : e
       const r = ref.current!.getBoundingClientRect()
       if (hit(p.clientX - r.left, p.clientY - r.top)) e.preventDefault()

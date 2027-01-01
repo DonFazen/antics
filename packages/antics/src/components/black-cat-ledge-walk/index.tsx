@@ -1,5 +1,6 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react'
 import { AnticHost, TAU, clamp, lerp, rand, useAnticCanvas, useEnabled, type AnticProps, type Frame } from '../../core'
+import { isCovered } from '../../core/press'
 
 export interface BlackCatLedgeWalkProps extends AnticProps {
   /** A card, or a piece of page with several things to walk on. */
@@ -151,7 +152,8 @@ export function BlackCatLedgeWalk({
     const { x: px, y: py } = pointer
     const near = pointer.inside && hypot(px - s.x, py - s.y + 30 * size) < 95 * size
     const hot = pointer.inside && (overCat(px, py) || edgeAt(px, py) >= 0)
-    if ((hot ? 'pointer' : '') !== s.cursor) document.documentElement.style.cursor = s.cursor = hot ? 'pointer' : ''
+    const want = hot ? 'pointer' : ''
+    if (want !== s.cursor) document.documentElement.style.cursor = s.cursor = want
 
     /* ornaments: land, wait, and go over the edge */
     for (let i = things.length - 1; i >= 0; i--) {
@@ -324,7 +326,7 @@ export function BlackCatLedgeWalk({
     const el = host.current
     if (!el || !enabled) return
     const press = (e: MouseEvent) => {
-      if (e.button) return
+      if (e.button || isCovered(e, ref.current)) return
       const r = ref.current?.getBoundingClientRect()
       if (!r) return
       const x = e.clientX - r.left

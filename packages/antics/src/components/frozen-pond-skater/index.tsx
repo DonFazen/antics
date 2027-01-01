@@ -1,5 +1,6 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react'
 import { AnticHost, TAU, clamp, rand, useAnticCanvas, useEnabled, type AnticProps, type Frame } from '../../core'
+import { isCovered } from '../../core/press'
 
 export interface FrozenPondSkaterProps extends AnticProps {
   /** Optional content printed on the ice, such as an empty-state message. Keep its background clear. */
@@ -296,6 +297,7 @@ export function FrozenPondSkater({
   useEffect(() => {
     if (!enabled) return
     const press = (e: MouseEvent) => {
+      if (isCovered(e, ref.current)) return
       if (e.button) return
       if ((e.target as Element).closest('a,button,input,textarea')) return
       const r = ref.current?.getBoundingClientRect()

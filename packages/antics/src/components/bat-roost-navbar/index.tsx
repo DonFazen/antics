@@ -1,6 +1,6 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react'
 import { AnticHost, TAU, clamp, lerp, rand, useAnticCanvas, useEnabled, type AnticProps, type Frame } from '../../core'
-import { isPrimaryPress } from '../../core/press'
+import { isCovered, isPrimaryPress } from '../../core/press'
 
 export interface BatRoostNavbarProps extends AnticProps {
   /** The bar, or a whole piece of page with a bar and cards in it. */
@@ -257,6 +257,7 @@ export function BatRoostNavbar({
     let from = 0
     let stamp = 0
     const press = (e: PointerEvent) => {
+      if (isCovered(e, ref.current)) return
       if (!isPrimaryPress(e)) return
       const r = ref.current?.getBoundingClientRect()
       if (!r) return

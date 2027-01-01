@@ -1,5 +1,6 @@
 import { useEffect, useRef, type CSSProperties, type RefObject } from 'react'
 import { AnticHost, TAU, clamp, lerp, rand, useAnticCanvas, useEnabled, type AnticProps, type Frame } from '../../core'
+import { isCovered } from '../../core/press'
 
 export interface VaseBouquetBuilderProps extends AnticProps {
   /** Flowers in the vase. Raise it to add one, for example for each message sent. Default 3. */
@@ -533,11 +534,11 @@ function useGrab(ref: RefObject<HTMLCanvasElement | null>, hit: (x: number, y: n
       const r = canvas.getBoundingClientRect()
       const over = latest.current(p.clientX - r.left, p.clientY - r.top)
       if (e.type === 'mousemove') root.style.cursor = over ? 'grab' : ''
-      else if (over) e.preventDefault()
+      else if (over && !isCovered(e, canvas)) e.preventDefault()
     }
-    for (const type of events) window.addEventListener(type, on, { passive: false })
+    for (const type of events) addEventListener(type, on, { passive: false })
     return () => {
-      for (const type of events) window.removeEventListener(type, on)
+      for (const type of events) removeEventListener(type, on)
       root.style.cursor = ''
     }
   }, [enabled, ref])

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
 import { AnticHost, TAU, clamp, lerp, rand, useAnticCanvas, useEnabled, type AnticProps, type Frame, inert } from '../../core'
+import { isCovered } from '../../core/press'
 
 export interface MessageBottleDriftProps extends AnticProps {
   /** The footer or card the water laps against. */
@@ -277,6 +278,7 @@ export function MessageBottleDrift({
   useEffect(() => {
     if (!enabled) return
     const guard = (e: MouseEvent | TouchEvent) => {
+      if (isCovered(e, ref.current)) return
       const p = 'touches' in e ? e.touches[0] : e
       const r = ref.current!.getBoundingClientRect()
       if (!paper.current?.contains(e.target as Node) && hit(p.clientX - r.left, p.clientY - r.top)) e.preventDefault()

@@ -1,5 +1,6 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react'
 import { AnticHost, TAU, clamp, pick, rand, useAnticCanvas, useEnabled, type AnticProps, type Frame } from '../../core'
+import { isCovered } from '../../core/press'
 
 export interface CatherineWheelSpinProps extends AnticProps {
   /** The element the wheel is nailed to. Sparks bounce off its edges. */
@@ -226,6 +227,7 @@ export function CatherineWheelSpin({
   useEffect(() => {
     if (!enabled) return
     const grab = (e: MouseEvent | TouchEvent) => {
+      if (isCovered(e, ref.current)) return
       if ('button' in e && e.button) return
       const p = 'touches' in e ? e.touches[0] : e
       const r = ref.current?.getBoundingClientRect()

@@ -1,5 +1,6 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react'
 import { AnticHost, TAU, clamp, lerp, useAnticCanvas, useEnabled, type AnticProps, type Frame } from '../../core'
+import { isCovered } from '../../core/press'
 
 export interface SpiderThreadDropProps extends AnticProps {
   /** The bar the spider hangs from. */
@@ -262,6 +263,7 @@ export function SpiderThreadDrop({
     if (!enabled) return
     let top = ref.current!.getBoundingClientRect().top
     const grab = (e: MouseEvent | TouchEvent) => {
+      if (isCovered(e, ref.current)) return
       if ('button' in e && e.button) return
       const p = 'touches' in e ? e.touches[0] : e
       const r = ref.current?.getBoundingClientRect()

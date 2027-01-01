@@ -1,5 +1,6 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react'
 import { AnticHost, TAU, clamp, lerp, rand, useAnticCanvas, useEnabled, type AnticProps, type Frame } from '../../core'
+import { isCovered } from '../../core/press'
 
 export interface GeckoWallClingProps extends AnticProps {
   /** The card or panel the gecko clings to. */
@@ -486,13 +487,12 @@ export function GeckoWallCling({
     const guard = (e: MouseEvent | TouchEvent) => {
       const p = 'touches' in e ? e.touches[0] : e
       const r = ref.current!.getBoundingClientRect()
-      if (hit(p.clientX - r.left, p.clientY - r.top) >= 0) e.preventDefault()
+      if (hit(p.clientX - r.left, p.clientY - r.top) >= 0 && !isCovered(e, ref.current)) e.preventDefault()
     }
-    window.addEventListener('mousedown', guard)
-    window.addEventListener('touchstart', guard, { passive: false })
+    const events = ['mousedown', 'touchstart'] as const
+    for (const type of events) addEventListener(type, guard, { passive: false })
     return () => {
-      window.removeEventListener('mousedown', guard)
-      window.removeEventListener('touchstart', guard)
+      for (const type of events) removeEventListener(type, guard)
       if (s.cursor) document.documentElement.style.cursor = s.cursor = ''
     }
   }, [enabled, size])

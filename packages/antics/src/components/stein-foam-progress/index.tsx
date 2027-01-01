@@ -1,5 +1,6 @@
 import { useEffect, useRef, type CSSProperties } from 'react'
 import { AnticHost, TAU, clamp, rand, useAnticCanvas, useEnabled, type AnticProps, type Frame } from '../../core'
+import { isCovered } from '../../core/press'
 
 export interface SteinFoamProgressProps extends AnticProps {
   /** Progress, 0 to 1. */
@@ -407,6 +408,7 @@ export function SteinFoamProgress({
   useEffect(() => {
     if (!enabled) return
     const grab = (e: MouseEvent | TouchEvent) => {
+      if (isCovered(e, ref.current)) return
       if ('button' in e && e.button) return
       const p = 'touches' in e ? e.touches[0] : e
       const r = ref.current?.getBoundingClientRect()

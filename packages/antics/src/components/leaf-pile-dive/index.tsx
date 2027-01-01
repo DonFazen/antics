@@ -11,6 +11,7 @@ import {
   type AnticProps,
   type Frame,
 } from '../../core'
+import { isCovered } from '../../core/press'
 
 export interface LeafPileDiveProps extends AnticProps {
   /** The container whose bottom corner the leaves pile up in. */
@@ -336,6 +337,7 @@ export function LeafPileDive({
   useEffect(() => {
     if (!enabled) return
     const guard = (e: MouseEvent | TouchEvent) => {
+      if (isCovered(e, ref.current)) return
       const c = ref.current
       const p = 'touches' in e ? e.touches[0] : e
       const el = e.target

@@ -1,5 +1,6 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react'
 import { AnticHost, TAU, clamp, rand, useAnticCanvas, useEnabled, type AnticProps, type Frame } from '../../core'
+import { isCovered } from '../../core/press'
 
 export interface StarRiverLinkProps extends AnticProps {
   /** The header or bar the night sky sits above. */
@@ -264,6 +265,7 @@ export function StarRiverLink({
   useEffect(() => {
     if (!enabled) return
     const guard = (e: MouseEvent | TouchEvent) => {
+      if (isCovered(e, ref.current)) return
       const r = ref.current?.getBoundingClientRect()
       const p = 'touches' in e ? e.touches[0] : e
       const i = r && p ? bright(p.clientX - r.left, p.clientY - r.top) : -1

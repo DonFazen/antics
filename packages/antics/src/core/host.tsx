@@ -21,7 +21,7 @@ export interface HostProps {
  * The wrapped element keeps every click, focus and keystroke.
  */
 export function AnticHost({ canvasRef, hostRef, bleed = 0, behind, className, style, children }: HostProps) {
-  const [t, r, b, l] = typeof bleed === 'number' ? [bleed, bleed, bleed, bleed] : bleed
+  const [t, r = t, b = t, l = t] = ([] as number[]).concat(bleed)
   return (
     <div ref={hostRef} className={className} style={{ position: 'relative', ...style }} data-antic="">
       {children}

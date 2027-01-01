@@ -11,7 +11,7 @@
  * No dependencies. Keep it that way.
  */
 import { useEffect, useRef, useState, type RefObject } from 'react'
-import { isPrimaryPress } from './press'
+import { isCovered, isPrimaryPress } from './press'
 
 export const TAU = Math.PI * 2
 export const clamp = (v: number, lo: number, hi: number) => (v < lo ? lo : v > hi ? hi : v)
@@ -57,11 +57,9 @@ export interface AnticProps {
 }
 
 function parseMD(s: string): number {
-  const m = /^(\d{1,2})-(\d{1,2})$/.exec(s.trim())
-  const mo = m ? +m[1] : 0
-  const d = m ? +m[2] : 0
-  if (mo >= 1 && mo <= 12 && d >= 1 && d <= 31) return mo * 100 + d
-  console.warn(`[antics] Invalid date "${s}" (expected "MM-DD")`)
+  const [, mo, d] = (/^(\d{1,2})-(\d{1,2})$/.exec(s.trim()) ?? []).map(Number)
+  if (mo > 0 && mo < 13 && d > 0 && d < 32) return mo * 100 + d
+  console.warn(`[antics] "${s}" is not "MM-DD"`)
   return NaN
 }
 
@@ -71,8 +69,8 @@ export function inWindow(from?: string, to?: string, now: Date = new Date()): bo
   const n = (now.getMonth() + 1) * 100 + now.getDate()
   const f = parseMD(from)
   const t = parseMD(to)
-  if (Number.isNaN(f) || Number.isNaN(t)) return false
-  return f <= t ? n >= f && n <= t : n >= f || n <= t
+  // a date we cannot read makes the sum NaN: never on
+  return f + t > 0 && (f <= t ? n >= f && n <= t : n >= f || n <= t)
 }
 
 /**
@@ -109,11 +107,8 @@ export function useToday(): number {
 export function useEnabled({ active = true, from, to }: AnticProps): boolean {
   const [on, setOn] = useState(false)
   useEffect(() => {
-    if (!active || !from || !to) {
-      setOn(active)
-      return
-    }
-    return onNewDay(() => setOn(inWindow(from, to)))
+    if (active && from && to) return onNewDay(() => setOn(inWindow(from, to)))
+    setOn(active)
   }, [active, from, to])
   return on
 }
@@ -171,12 +166,7 @@ function readVars(ctx: CanvasRenderingContext2D) {
   let known: Record<string, string> = {}
   const readColor = (value: string) => {
     if (!/var\(/.test(value)) return value
-    if (!known[value]) {
-      ctx.canvas.append(probe)
-      probe.style.color = value
-      known[value] = getComputedStyle(probe).color
-    }
-    return known[value]
+    return (known[value] ??= (ctx.canvas.append(probe), (probe.style.color = value), getComputedStyle(probe).color))
   }
   const proto = CanvasRenderingContext2D.prototype
   for (const key of ['fillStyle', 'strokeStyle', 'shadowColor']) {
@@ -214,8 +204,8 @@ export function useAnticCanvas(draw: Draw, enabled = true): AnticCanvas {
 
     const pointer: Pointer = { x: -1e4, y: -1e4, vx: 0, vy: 0, down: false, inside: false }
     const [readColor, forget] = readVars(ctx)
-    const motion = typeof matchMedia === 'function' ? matchMedia(RM) : null
-    const frame: Frame = { ctx, canvas, w: 0, h: 0, dt: 0, t: 0, pointer, reduced: motion?.matches ?? false, readColor }
+    const motion = window.matchMedia?.(RM)
+    const frame: Frame = { ctx, canvas, w: 0, h: 0, dt: 0, t: 0, pointer, reduced: false, readColor }
     let raf = 0
     let last = 0
     let onScreen = true
@@ -235,12 +225,13 @@ export function useAnticCanvas(draw: Draw, enabled = true): AnticCanvas {
       frame.dt = clamp((now - last) / 1000, 0, 0.05)
       last = now
       // moving to a sharper screen fires no resize
-      if (ratio !== window.devicePixelRatio) resize()
+      if (ratio !== devicePixelRatio) resize()
       if (watch > 0) settle()
       if (!frame.w) hold = 60 // scaled down to nothing: there is no room to draw yet
       if (hold && --hold) return watch > 0 ? wake() : undefined
       frame.t += frame.dt
       forget() // the theme may have changed since the last frame
+      frame.reduced = !!motion?.matches
       const keep = drawRef.current(frame)
       unseen = false
       if (lifted) {
@@ -259,7 +250,7 @@ export function useAnticCanvas(draw: Draw, enabled = true): AnticCanvas {
     wakeRef.current = wake
 
     /** Is the canvas shown at its natural size, with no scale on it or around it? */
-    const fits = (r: DOMRect) => Math.abs(r.width - canvas.offsetWidth) < 1 && Math.abs(r.height - canvas.offsetHeight) < 1
+    const fits = (r: DOMRect) => Math.hypot(r.width - canvas.offsetWidth, r.height - canvas.offsetHeight) < 1
 
     // A dialog that scales in changes our size on screen without firing a resize. Once it has come
     // to rest at its natural size, measure again. Other scales (a hover, a tilt) are left alone.
@@ -275,7 +266,7 @@ export function useAnticCanvas(draw: Draw, enabled = true): AnticCanvas {
         hold = 0 // it stands still
         if (!frame.w) return resize()
       }
-      if (fits(r) && (Math.abs(r.width - frame.w) > 0.5 || Math.abs(r.height - frame.h) > 0.5)) resize()
+      if (fits(r) && Math.hypot(r.width - frame.w, r.height - frame.h) > 0.5) resize()
     }
     // the end of an animation around us, or coming back into view: look again
     const look = (e?: Event) => {
@@ -284,15 +275,9 @@ export function useAnticCanvas(draw: Draw, enabled = true): AnticCanvas {
       wake()
     }
 
-    const onMotionChange = (event: MediaQueryListEvent) => {
-      frame.reduced = event.matches
-      wake()
-    }
-
     const resize = () => {
       const r = canvas.getBoundingClientRect()
-      ratio = window.devicePixelRatio
-      const dpr = Math.min(ratio || 1, 2)
+      const dpr = Math.min((ratio = devicePixelRatio) || 1, 2)
       frame.w = seen = r.width
       frame.h = r.height
       if (fits(r)) hold = 0
@@ -305,20 +290,20 @@ export function useAnticCanvas(draw: Draw, enabled = true): AnticCanvas {
     // follow the finger that pressed here and no other, or drawings would jump between them
     let finger = 0
     const onPointer = (e: PointerEvent) => {
-      if (e.type === 'pointerdown' ? !isPrimaryPress(e) || (pointer.down && pointer.inside && !e.isPrimary) : e.pointerType === 'touch' && e.pointerId !== finger) return
+      if (e.type === 'pointerdown' ? !isPrimaryPress(e) || isCovered(e, canvas) || (pointer.down && pointer.inside && !e.isPrimary) : e.pointerType === 'touch' && e.pointerId !== finger) return
       if (e.type === 'pointerout') {
         // the mouse left the window, or a finger was lifted
-        if (!e.relatedTarget) pointer.inside = false
+        pointer.inside &&= !!e.relatedTarget
         return wake()
       }
       const r = canvas.getBoundingClientRect()
       const x = e.clientX - r.left
       const y = e.clientY - r.top
       const now = performance.now()
-      const ms = Math.max(now - moved, 8)
+      const k = 1000 / Math.max(now - moved, 8)
       if (e.type === 'pointermove' && pointer.x > -1e3) {
-        pointer.vx = lerp(pointer.vx, ((x - pointer.x) / ms) * 1000, 0.5)
-        pointer.vy = lerp(pointer.vy, ((y - pointer.y) / ms) * 1000, 0.5)
+        pointer.vx = lerp(pointer.vx, (x - pointer.x) * k, 0.5)
+        pointer.vy = lerp(pointer.vy, (y - pointer.y) * k, 0.5)
       }
       moved = now
       pointer.x = x
@@ -335,37 +320,36 @@ export function useAnticCanvas(draw: Draw, enabled = true): AnticCanvas {
       wake()
     }
 
+    // everything below is taken down together
+    const gone = new AbortController()
+    const { signal } = gone
     const ro = new ResizeObserver(resize)
     ro.observe(canvas)
     const io = new IntersectionObserver((entries) => {
       onScreen = entries[entries.length - 1].isIntersecting // the latest state wins
+      // scrolled away: let go, and show that once, or a held toy or its cursor would be stuck until it is back
+      if (!onScreen && (pointer.down || pointer.inside)) {
+        pointer.x = -1e4
+        pointer.down = pointer.inside = false
+        drawRef.current(frame)
+      }
       look()
     })
     io.observe(canvas)
-    const events = ['pointermove', 'pointerdown', 'pointerup', 'pointercancel', 'pointerout'] as const
-    for (const type of events) window.addEventListener(type, onPointer, { passive: true })
-    const ends = ['transitionend', 'animationend'] as const
-    for (const type of ends) window.addEventListener(type, look)
-    motion?.addEventListener('change', onMotionChange)
-    document.addEventListener('visibilitychange', wake)
+    for (const type of ['pointermove', 'pointerdown', 'pointerup', 'pointercancel', 'pointerout'] as const) addEventListener(type, onPointer, { passive: true, signal })
+    for (const type of ['transitionend', 'animationend'] as const) addEventListener(type, look, { signal })
+    document.addEventListener('visibilitychange', wake, { signal })
     // a theme switch is a new class or attribute at the top of the page, or the system going dark: show it even if asleep
+    for (const q of [motion, window.matchMedia?.('(prefers-color-scheme: dark)')]) q?.addEventListener('change', wake, { signal })
     const theme = new MutationObserver(wake)
     for (const el of [document.documentElement, document.body]) theme.observe(el, { attributes: true })
-    const dark = motion && matchMedia('(prefers-color-scheme: dark)')
-    dark?.addEventListener('change', wake)
     resize()
     if (watch) hold = 60
 
     return () => {
       cancelAnimationFrame(raf)
-      ro.disconnect()
-      theme.disconnect()
-      dark?.removeEventListener('change', wake)
-      io.disconnect()
-      for (const type of events) window.removeEventListener(type, onPointer)
-      for (const type of ends) window.removeEventListener(type, look)
-      motion?.removeEventListener('change', onMotionChange)
-      document.removeEventListener('visibilitychange', wake)
+      gone.abort()
+      for (const o of [ro, io, theme]) o.disconnect()
       wakeRef.current = () => {}
       ctx.clearRect(0, 0, frame.w, frame.h)
     }

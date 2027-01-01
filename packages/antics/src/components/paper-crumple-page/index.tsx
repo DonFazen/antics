@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { AnticHost, TAU, clamp, lerp, rand, useAnticCanvas, useEnabled, type AnticProps, type Frame } from '../../core'
+import { isCovered } from '../../core/press'
 
 export interface PaperCrumplePageProps extends AnticProps {
   /** What turns into paper. */
@@ -443,6 +444,7 @@ export function PaperCrumplePage({
     if (!live) return
     // only a press on the corner or the ball belongs to the toy
     const guard = (e: MouseEvent | TouchEvent) => {
+      if (isCovered(e, ref.current)) return
       const p = 'touches' in e ? e.touches[0] : e
       const r = ref.current!.getBoundingClientRect()
       const x = p.clientX - r.left
